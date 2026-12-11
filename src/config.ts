@@ -8,7 +8,7 @@ export const siteConfig = {
   role: '独立开发者',
   avatar: '/images/avatar.jpg',
   heroImage: '/images/home-hero.webp',
-  heroImageAlt: '背包少女站在高处，望向蓝色城市与天空中的飞鸟',
+  heroImageAlt: '黄昏时分，黑衣少女持赤色刀光立于水淹废墟的瓦砾上，望向落日与成片的老公寓楼',
   profileSummary: '写技术，也写阅读与生活。',
   heroLine: 'Technology · Humanities · Reflection',
   heroIntro: '在技术与人文之间，记录正在形成的理解。',

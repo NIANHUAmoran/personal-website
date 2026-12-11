@@ -347,8 +347,8 @@ select {
   position: relative;
   min-height: min(54rem, calc(100svh - 5.25rem));
   overflow: hidden;
-  color: #fff;
-  background: #173148;
+  color: #fbf3e8;
+  background: #221a16;
   isolation: isolate;
 }
 
@@ -360,7 +360,9 @@ select {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: center 52%;
+  /* bias toward the bottom: the figure, sunset glow and water reflection all
+     live in the lower two-thirds; ultrawide crops should eat sky, not feet */
+  object-position: center 68%;
 }
 
 .hero-shade {
@@ -368,8 +370,8 @@ select {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(5, 19, 34, 0.7), rgba(5, 19, 34, 0.35) 45%, transparent 82%),
-    linear-gradient(0deg, rgba(5, 19, 34, 0.66), transparent 58%);
+    linear-gradient(90deg, rgba(24, 14, 9, 0.72), rgba(24, 14, 9, 0.36) 45%, transparent 82%),
+    linear-gradient(0deg, rgba(24, 14, 9, 0.66), transparent 58%);
 }
 
 .hero-inner {
@@ -399,21 +401,21 @@ select {
 
 .hero h1 {
   margin: var(--hero-title-gap) 0 0;
-  color: #fff;
+  color: #fbf3e8;
   font-family: var(--serif);
   font-size: clamp(4rem, 8vw, 7rem);
   font-weight: 400;
   line-height: 1.08;
-  text-shadow: 0 2px 20px rgba(4, 15, 27, 0.25);
+  text-shadow: 0 2px 20px rgba(20, 10, 6, 0.35);
 }
 
 .hero .eyebrow {
-  color: #dce9ec;
+  color: #efd8bd;
 }
 
 .hero-intro {
   margin: var(--hero-title-gap) 0 0;
-  color: #e0e8ea;
+  color: #f2e5d4;
   font-family: var(--serif);
   font-size: 0.96rem;
 }
@@ -425,8 +427,8 @@ select {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem 2rem;
-  color: #dce9ec;
-  border-top: 1px solid rgba(255, 255, 255, 0.42);
+  color: #e9d4b9;
+  border-top: 1px solid rgba(255, 238, 214, 0.4);
   font-size: 0.66rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -441,20 +443,20 @@ select {
 }
 
 .hero .button {
-  color: #173148;
-  background: #fff;
-  border-color: #fff;
+  color: #241c16;
+  background: #f3efe7;
+  border-color: #f3efe7;
 }
 
 .hero .button:hover {
-  color: #fff;
+  color: #fbf3e8;
   background: transparent;
 }
 
 .hero .text-link,
 .hero-scroll {
-  color: #fff;
-  text-decoration-color: rgba(255, 255, 255, 0.65);
+  color: #fbf3e8;
+  text-decoration-color: rgba(251, 243, 232, 0.6);
 }
 
 .hero-scroll {
@@ -1201,7 +1203,7 @@ select {
 
 @media (max-width: 58rem) {
   .hero-artwork {
-    object-position: 58% center;
+    object-position: 66% center;
   }
 
   .hero-copy {
@@ -1278,11 +1280,11 @@ select {
   }
 
   .hero-artwork {
-    object-position: 63% center;
+    object-position: 68% center;
   }
 
   .hero-shade {
-    background: linear-gradient(0deg, rgba(5, 19, 34, 0.88), rgba(5, 19, 34, 0.38) 58%, rgba(5, 19, 34, 0.06));
+    background: linear-gradient(0deg, rgba(24, 14, 9, 0.88), rgba(24, 14, 9, 0.38) 58%, rgba(24, 14, 9, 0.06));
   }
 
   .hero-inner {
