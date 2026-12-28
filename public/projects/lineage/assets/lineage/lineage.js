@@ -28,7 +28,8 @@
  *     在位年得带单位缀（月/天，缺省即年，如 |1月、|60天）：年月并月
  *     （1年=12月）、天自为计——天不升格为月，大单位在场时天径弃；
  *     纯年显年、满一年显年（弃月弃天）、满一月显月（弃天）、纯天显天，
- *     数皆平写；
+ *     数皆平写。「未逾年」表示已在位不足一年、时长未详，如 |1503|未逾年。
+ *     有此标记时按段列出时长。「未蒞」表示未莅任，两者不可并书。
  *     排行栏得附序齒：行内独立段「序齒N」（N 阿拉伯数字，简繁均认；
  *     位置无关——习惯收行尾，年段之后亦合法；一行至多一个），解析时
  *     先摘（不占字段位、不误触年段归类告警），显示为排行后空一字接排
@@ -122,7 +123,7 @@ const ENGINE_SRC = (document.currentScript && document.currentScript.src) || "";
    留到输入时加载。字体在途时先处理数据，字形判断与尺寸测量仍待字体就绪。 */
 const dataText = document.getElementById("lineage-data").textContent;
 const fontText = [...new Set(dataText + document.title +
-  " 帝王世系卷〇一二三四五六七八九十百第代位皇長次子序齒無嗣前年月天与開國即在未蒞尋全−＋")].join("");
+  " 帝王世系卷〇一二三四五六七八九十百第代位皇長次子序齒無嗣前年月天与開國即在未蒞逾尋全−＋")].join("");
 const fontReady = document.fonts ? Promise.allSettled([
   document.fonts.load('64px "文悦古体仿宋2"', fontText),
   document.fonts.load('64px "LXGW WenKai Fallback"', fontText)
@@ -232,13 +233,13 @@ let notdefSig = null;
    自此不带约四百 KB base64）——数据块含罕字才注入，载毕补墨，详见下方
    「罕字墨图懒加载」节。 */
 /*==subset-tool:main-missing:start==*/
-const MAIN_MISSING = new Set("−≥⿰⿱〃〄々〆〒〓〘〙〚〛〜〝〞〟〠〡〢〣〤〥〦〧〨〩〪〭〮〯〫〬〰〱〲〳〴〵〶〷〸〹〺〻〼〽〾〿㘧㙂㙉㙊㙐㙞㙡㙫㙺㙾㡑㢘㬙㭎㭏㭕㭤㭦㭶㭿㮧㮫㮮㮯㮵㯆㯠㰂㰋㰒㰕㰘㳁㳋㳎㳚㳛㳻㴋㴦㴫㵂㵑㵩㶄㶇㶏㶠㶧㶮㶷㷑㷒㷫㷬㷷㸅㸋䂵䃕䄉䄔䓅䓎䜃䞢䤡䤩䤪䤭䤷䥏䥝䥰䥸䥺䥽䦃䦦䨟䵺佰侎倛僰僵勲厡喿噐圪圳圿坅坋坒坖坮坺坻坾垆垌垍垐垕垗垙垝垬垶垸垹垾垿埅埈埌埔埘埙埛埝埢埥埨埩埯埻堀堁堄堈堉堛堢堣堩堭堺堼堾塈塎塐塒塙塛塣塤塨塼塽墇墋墌墐墒墡墣墤墥墦墧墫墭墱墲墽墿壂壃壄壆壉壐壚壛壡妞巃恊悊愨慭憖旼昐晀晥暐暚曕曣朐朾杊杋杙杚杫杬杶枍枎枔枞枟枬枱枻柀柃柌柎柣栃栐栭栶栺桄桪桱桸桻梀梈梠梮梸梿棅棆棌棓棡棪棷棿椇椈椐椔椤椫椮椲楀楅楌楎楑楒楙楧楩楪楬楱楺榉榐榑榗榘榰榳槆槏槚槠槢槤槮槾樀樅樉樌樒樔樘樢樤樬樳樻樿橏橒橓橔橚橞橦橪檈檊檍檑檖檗檙檟檡檥檭檽櫍櫏櫑櫧櫭櫸欆欏欓欘毣氵汌汥汧沄沋沘沶沺泔泘泩泭泴泶泸泿洀洅洐洔洚洟洢洤洦洹浈浤浰浱浵涞涠涪涻淍淐淓淔淕淠淥淰淲淴淶渌渑渫渮渲渳渶渻渼渿湁湉湌湒湞湡湢湩湳湷湸溆溑溒溙溡溰溸滏滮滰滵滽漈漎漖漜漝漨漴漵漶漽潀潍潏潚潩潪潾潿澋澏澐澓澠澢澩澬澯澻濍濰瀘瀣瀴瀷瀺瀼灂灆灮灴炆炈炌炔炖炟炡炢炣炥炪炲烃烇烐烒烓烚烨烮烰烱烴烶烷烺烼烿焀焃焆焌焝焞焟焮焯焴焵煁煃煐煗煡煫煴煹熂熃熅熍熑熛熜熞熠熤熥熧熩熲熺熻熼熽熿燀燁燆燇燌燖燝燤燨燫燱燽爀爁爃爋爌爔爖爚爞爥爦爧獳玟珔珵珹琭琼瑆瑍瑝瑢瑸璂璔璘璸皐瞌碒碽祄祎祹禌禐禑禕禛禜禟禵禶緂羙艹蓥蕹虮蟣衎訏訢訸詝詥誴諲謶譓譞賛郃釤釴釾鈏鈜鈝鈠鈦鈮鈱鈵鉁鉃鉉鉐鉘鉣鉯鉷鉹鉻鉾銑銕銪鋃鋉鋋鋎鋐鋑鋖鋙鋞鋠鋡鋥鋮鋷鋹鋺鋿錑錝錡錤錥錧錪鍈鍉鍑鍗鍠鍱鍴鍺鎀鎋鎏鎕鎘鎙鎡鎣鎦鏉鏊鏋鏐鏓鏕鏛鏜鏳鏴鏵鏶鏸鏺鏼鐄鐅鐆鐇鐎鐔鐖鐪鐭鐯鐳鐻鑅鑇鑜钐钛铉铌铕铖铣铧铬铻锃锒锗锜锧锳锽镃镉镏镕镗镠镡镭镮颎颙馞駯騋魵鯈鰾鱓鱬鳔黡黶鼒＂＃＄％＆＇＊＋－０１２３４５６７８９＜＝＞＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ＾＿｀ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｝～𡉺𡊎𡊿𡋕𡋗𡌚𡌦𡍌𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡒊𡔇𡵰𡿂𢏅𢣴𣏌𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣚁𣚅𣛮𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤌍𤎅𤎯𤎲𤏴𤐀𤐨𤑐𤬪𦰫𦼈𧣨𧯼𧴲𧽧𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱖𨶲𨼪𩒪𪒯𪤏𪲧𪲨𪳁𪷅𪸔𫭢𫮃𬃉𬋞𬫷𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰦑𰪥𰷰𰼡𰼧𰼪𰼬𰼱𰽅𰽒");
+const MAIN_MISSING = new Set("−≥□⿰⿱⿲〃〄々〆〒〓〘〙〚〛〜〝〞〟〠〡〢〣〤〥〦〧〨〩〪〭〮〯〫〬〰〱〲〳〴〵〶〷〸〹〺〻〼〽〾〿㘧㙂㙉㙊㙐㙞㙡㙥㙫㙺㙾㡑㢘㬙㭎㭏㭕㭤㭦㭶㭿㮧㮫㮮㮯㮵㯆㯠㰂㰋㰒㰕㰘㳁㳋㳎㳚㳛㳻㴋㴦㴫㴵㵂㵑㵩㵰㶄㶇㶏㶟㶠㶧㶮㶷㶼㷑㷒㷫㷬㷲㷷㸅㸋䂵䃕䄉䄔䓅䓎䖏䛲䜃䜣䞢䤡䤩䤪䤭䤷䥏䥝䥩䥰䥸䥺䥽䦃䦦䨟䮔䵺佰侎倛僰僵勲厡唫喿噐圪圳圿坅坋坒坔坖坮坺坻坾垆垌垍垐垕垗垙垝垬垶垸垹垾垿埅埈埌埔埘埙埛埝埢埥埨埩埫埯埻堀堁堄堈堉堋堛堢堣堩堭堺堼堾塈塎塐塒塙塛塣塤塨塼塽墇墋墌墐墒墠墡墣墤墥墦墧墫墭墰墱墲墷墽墿壂壃壄壆壉壐壚壛壡妞巃恊悊愨慭憖旼昐晀晥暐暚暦曕曣朐朾杊杋杙杚杫杬杶枍枎枔枞枟枬枱枻柀柃柊柌柎柣栃栐栭栮栶栺桄桍桪桱桸桻梀梈梠梮梸梿棅棆棌棎棓棡棪棷棿椇椈椐椔椤椫椮椲楀楃楅楌楎楑楒楙楤楧楩楪楬楱楺榉榐榑榗榘榰榳槆槏槚槠槢槤槮槾樀樅樈樉樌樒樔樘樢樤樬樳樻樿橏橒橓橔橚橞橦橪檈檊檍檑檖檗檙檟檡檥檭檽櫍櫏櫑櫧櫭櫸欆欏欓欘毣氵汌汥汧沄沋沘沶沺泔泘泩泭泴泶泸泿洀洅洐洔洚洟洢洤洦洹浈浤浰浱浵涞涠涪涻淍淐淓淔淕淠淥淰淲淴淶渌渑渫渮渲渳渶渻渼渿湁湉湌湒湞湡湢湩湳湷湸溆溑溒溙溡溰溸滏滮滰滵滽漈漎漖漜漝漨漴漵漶漽潀潍潏潚潩潪潵潾潿澋澏澐澓澠澢澩澬澯澲澻濍濰瀘瀣瀳瀴瀷瀺瀼灂灆灮灴炆炈炌炔炖炟炠炡炢炣炥炪炲炵烃烇烐烒烓烔烚烨烮烰烱烴烶烷烺烼烿焀焃焆焊焌焝焞焟焮焯焴焵煁煃煋煐煗煘煡煫煴煹熂熃熅熍熑熛熜熞熠熤熥熧熩熲熺熻熼熽熿燀燁燆燇燌燖燝燤燨燫燱燽爀爁爃爋爌爔爖爚爞爥爦爧獳玟珔珵珹琭琼瑆瑍瑝瑢瑸璂璔璘璸瓌皐瞌碒碽祄祎祹禌禐禑禕禛禜禟禵禶緂羙艹菬蓥蕹虮蟣衎訏訢訸詝詥誴諲謶譓譞賔賛郃釤釴釾鈏鈜鈝鈠鈦鈫鈮鈱鈵鉁鉃鉉鉐鉘鉣鉯鉷鉹鉻鉾銑銕銪鋃鋉鋋鋎鋐鋑鋖鋗鋙鋞鋠鋡鋥鋮鋷鋹鋺鋿錋錑錝錡錤錥錧錪鍈鍉鍑鍗鍠鍢鍱鍴鍺鎀鎋鎏鎕鎘鎙鎡鎣鎦鏉鏊鏋鏐鏓鏕鏛鏜鏳鏴鏵鏶鏸鏺鏼鐄鐅鐆鐇鐎鐔鐖鐪鐭鐯鐳鐻鑅鑇鑜钐钛铉铌铕铖铣铧铬铻锃锒锗锜锧锳锽镃镉镏镕镗镠镡镭镮颎颙馞駯騋魵鯈鰾鱓鱔鱬鳔鳝黡黶鼒＂＃＄％＆＇＊＋－０１２３４５６７８９＜＝＞＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ＾＿｀ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｝～𡉺𡊎𡊿𡋕𡋗𡋺𡌚𡌦𡍌𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡑭𡒊𡔇𡵰𡿂𢏅𢒊𢣴𣏌𣐕𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣗋𣘖𣚁𣚅𣛮𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤈪𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤌍𤎅𤎯𤎱𤎲𤏴𤐀𤐨𤑐𤑡𤬪𥄳𥫄𦓒𦰫𦼈𦽐𧣨𧯼𧴲𧽧𨗄𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬂𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱑𨱓𨱖𨶲𨼪𩀄𩆤𩒪𪒯𪤏𪨧𪲧𪲨𪳁𪷅𪸔𫍯𫍽𫓶𫓹𫔂𫔍𫞚𫟹𫭢𫮃𬃉𬃊𬉺𬊈𬊤𬋞𬣞𬤝𬫷𬬩𬬮𬭎𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰗤𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰟭𰦑𰪥𰯙𰷰𰼡𰼧𰼪𰼫𰼬𰼱𰼲𰽃𰽅𰽒𱮪");
 /*==subset-tool:main-missing:end==*/
 /*==subset-tool:main-covered:start==*/
-const MAIN_COVERED = new Set(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×—…　、。〇〈〉《》「」『』【】〔〕〖〗一丁七万三上下不与世丘东两严个中丰临丹为主丽久义之乌乐九乡书乳乾二于云五亡交亥亦亨京亭亲亶人什仁仇今介仍仓仕仟代令以仪仲价任份仿企伊伍休会传伦伯伸位住佐佑佔何余作佟佳佶侁來例侍侖依侧侨侯俊保俞信俩修俱倉個候倪倫倬值偉偕停健偪側傀傅傑傳僑僖儀億儒儼儿允元充兆先光克兒兕兖兗內全兩八公六兰共关兴其典兼冀内冈再写军农冠冯冲决况净准减凝凤凱出击凿刁分刘刚初別利别到刻前剛副劉功加努励劻勉勋勒勗務勛勝勤勳勵勿包化北匡区區十千升午华卓单南博占卢卫印即卷历厉厚原厥厲县叁參友双反发叔取受叙叢古句只可台右叶号司各合吉同名后向吕君启吳吴吾呂周命和咎咸哀哈哥哲唐唤商啟善喚喜單嗣嘉器嚴四因固国图圉國圖圣在圭场圻址均坊块坚坛坞坤坦坪坰垄垠垢垣垲城埏域埴執培基堂堅堆堙堠堡堦堪堯堰場堵塊塍塏塔塗塘塞塢填塵塾墀境墉墝增墟墨墺壇壎壑壔壕壟壤士壯壹壽复夏夔多大天太夫夭夷奇奉奎奕奚奠奭女好如妃始姐姑姓姚姜姞姬威娜婉婴嫔嫡嬪嬰嬴子孔字存孙孚孜孝孟季孫學宁宇守安宋完宏宗宙定宛宜宝审宣室宪宫宮宸容宽宾寅密富寖寘察實寧審寫寬寵寶对寻寿封射将將尉尊尋對小少尔尘尚尤尧就尹层居層履屯山岐岗岡岫岭岳岷峡峯峰峻峽崇崔崗崧嵇嶺嶽川州左巨巩已巴市布师希帝帥带師帶常干平年幹幼幽广庄庆序庐库应店庚府废度庫庶康庸廉廓廢廣廬延廷建开弃式引弘张弥張弼彌归当录彝彥彪彬彭彰後徐徒得從復循徵德徽心必忌志忠忻怀思怡性恂恆恒恢恩恪恬恭恺悅悌悫悬悯悼惇惟惠愉愍意愛感愷愼愿慈慎慕慥慧慶憫憲應懋懌懷懸懽懿戈戎成或戚戴戾手才扎扬扶承抚抡拉拜拱拾持挂按振捌换据捷掄授排掛接揚換搢撝撫擊操擎據擴支改效敏敘敞敦敬数整敷數文斌斐断斯新方於施旌族无日早旭时旺旻昀昂昆昌明易昞映春昭昱昼显時晉晋晖晝晟景晳暉暢暨曄曆曦曲書曹曼曾替會月有服朗望朝期木未末本札朱朴机朽权李杏材杜杞来杨杭杯杰東松板极构枋林枘果枝枢枣枨枳枵架枸柄柏某柒染柔柘柙柜柞查柯柱柳柽栀标栈栉栋栏树校栩栲根栻格栾桂桃桎桐桓桢档桥桦桧梁梅梓梔梗梧梱检棄棍棖棗棟棣棧棨棱椀椅植椟椿楊楔楖楗楚楝楠楣楨楫楮極楶楷楸楹概榆榇榔榕榛榦榨榮榴構槟槻槿樂樊標樞樟模横樸樹樺樽橋橘橙機橺檀檄檉檔檜檝檠檢檯檳櫃櫛櫝櫬欄權欒次欢欣欽止正此武歷歸死殇殤段殷毅母每毓毕毖毗毛氏民水永求汉汛汝江汤汪汭汰汲汴汶決汾沁沂沃沅沈沍沒沔沖沙沛沟没沣沥沧沩沪河治沽況泉泌泓法泙泛泠波泥注泫泰泳泽泾洁洌洎洛洞津洧洪洲洵洸洽派流浍济浏浑浙浚浣浦浩浮海涂涇涌涘涛涟润涵淀淄淅淇淋淑淖淦淨淮淯深淳淵混添清渊渍渚減渡渤渥温渭渰游渾湄湍湑湖湘湜湧湯溈源準溝溢溥溪溫溯溱溶滃滄滋滎滕滚滨滬演漕漢漣漦漬漳潁潔潘潙潛潜潞潟潢潤潭潮潼澂澄澈澍澜澣澤澧澮澱激濂濟濡濤濬濯濱瀋瀏瀚瀛瀝瀾灃灌火灰灵灿炅炎炜炤炫炬炯炱炳点為炼炽烁烈烊烏烙烛烜烝烟焕焜無焦然煇煉煊煌煒煖煙煜煥煦照煽熄熇熙熹熾燃燉燔燕燠燦燧燭燮燿爍爝爟爰爱爲父爾牛特狐独献猷獨獲獻玄玉王玖玛环现玺珂珍珠理琉琏琚琛琨琪琮琰琳瑚瑛瑞瑩瑪璇璉璋璐璜璟璣璧環璽璿瓊瓜瓯甄甌生用田由申画留畢略畫當疇疾登發百皆皇皋盈益监盛盟監盧盱直相盾省眙真眷睚睢睦睿瞻瞿知矩石硕碩確磐示礼礽社祀祁祉祐祕祖祚祜神祥祯祺祿禄禅禋禎福禔禝禧禨禩禪禮禹秀秉秘秦秩称移程稜稱稽穆積穎空窦竇立竖章端笔符第筆等筠简箴節範篤篪簡籍类粗系紀約納純素索紫紱紳紹絡統綏經綬維綱綴綽綿緒線緡緯縉縝縣縮總績繁繆繼續纪纬纯纲纳纵线绂绍络统绥继绪续绵绶缀缗缩缪罗罪置羅美義羹翁翊習翔翟翰翼耀老考者耳耿聊聖聞聪聰聿肃肅肆肇肯胄胙胜胡胤能腊膺臀臊臘臨自至致臺臼舆與興舉舍舒舞良色节芝花芳苏苗若英茂范茆荆荊荒荡荣荥莅莊莱获莹莽華萊萋萧萬葉著葛董蒋蒙蒞蓟蔚蔡蔣蕃蕩蕭蕲薊薛薦藝藩蘄蘇蘊蘭虎虔處虚虛虞號虱蜀蝨融血行衍術衔衛衡衢表衮衷袁袞袭裏裔裕裸褒褚襄襲西要覃見規視親覲覺觀见观视觉計訓記訪許詢詭詮認誠誨誼談請諏諟諧諫諮諴諸謀謂謐謙謝謨謹識譜議譽讓计认让记许诚诡诸谈谊谋谢谦谨谷谿豎豐豪豫貝貞負貢貳貴費貽賀賁資賈賓賕賞賢賦質賴賽贐贝贞负贤质贰贵费贺贾赆赇赖赛赤赫赵起超越趙路跳躋車軍軼載輔輝輩輯輿轉车转轮轴载辅辈辉辟辰農辽达过进连迪述迴追适选逊逐通速造逢連進逵遂遇遊運過道達遜遠適遵選遼邃還邑邓邠那邦邱邵邹郁郄郑郕郜郡郢郧部郭郯都郾鄂鄉鄒鄖鄢鄧鄭鄱酒醇采释釋里重野金釗釘鈁鈔鈕鈞鈴鈺鉅鉗鉞鉦鉴銅銓銘銜銮銳鋆鋌鋏錄錙錚錢錫錬錯鍍鍔鍰鍵鍼鍾鎈鎔鎧鎬鎮鎰鏃鏘鏞鏟鏡鏢鏤鐘鐵鐶鐸鑄鑊鑌鑑鑕鑛鑠鑣鑲鑾鑿针钉钊钞钟钦钧钫钮钰钱钲钳钺铁铃铄铎铗铜铠铤铨铭铮铲铸锐错锡键锱锵锷锾镀镂镇镐镒镔镖镛镜镞镬镳镶長长門開閔閩閬閻闊關闡闢门闵闻闽阅阆阎阜阮阳阴阿陆陈降陕陝陞除陰陳陵陶陸陽隆隐隗隱隲雄雅雍雒雙雞雲零需霍霖霽靈青靖静靜非靳鞏韋韓韜韦韩韬音韶頃項順須頌頎頒頤題額顏顒顓類顥顧顯顷项顺须顾颀颍颐题颜额養餘館饒饶馆馬馮駐驕驩驪马驻骄體高魏魯鮑鲁鲍鳳鸡鹹麒麗麟黃黄黎黑點黼鼎鼐鼓齊齐齒齡齿龍龙！（），．／：；？［＼］｜");
+const MAIN_COVERED = new Set(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×—…　、。〇〈〉《》「」『』【】〔〕〖〗一丁七万三上下不与世丘东两严个中丰临丹为主丽久义之乌乐九乡书乳乾二于云五亡交亥亦亨京亭亲亶人什仁仅仇今介仍仑仓仕仟代令以仪仲价任份仿企伊伍休会传伦伯伸位住佐佑佔何余作佟佳佶侁來例侍侖供依侧侨侯俊保俞信俩修俱倉個候倪倫倬值偉偕停健偪側傀傅傑傳僅僑僖儀億儒儼儿允元充兆先光克兒兕兖兗內全兩八公六兰共关兴其典兼冀内冈再写军农冠冯冲决况净准减凝凤凱出击凿刁分刘刚初別利别到刻前剛副劉功加努励劻勉勋勒動勗務勛勝勤勳勵勿包化北匡区區十千升午华卓单南博占卢卫印即卷历厉厚原厥厲县叁參友双反发叔取受叙叢古句只可台右叶号司各合吉同名后向吕君启吳吴吾呂周命和咎咸哀哈哥哲唐唤商啓啟善喚喜單嗣嘉器嚴四因固国图圉國圖圣在圭场圻址均坊块坚坛坞坤坦坪坰垄型垠垢垣垧垲城埏域埭埴埵執培基堂堅堆堙堠堡堤堦堪堯堰場堵塊塍塏塔塗塘塞塢填塵塾墀境墉墝增墟墨墩墺壇壎壑壔壕壜壟壤士壮壹壽复夏夔多大天太夫夭夷奇奉奎奕奚奠奭女好如妃始姐姑姓姚姜姞姬威娜婉婴嫔嫡嬪嬰嬴子孔字存孙孚孜孝孟季孫學宁宇守安宋完宏宗宙定宛宜宝审宣室宪宫宮宸容宽宾寅密富寖寘察實寧審寫寬寵寶对寻寿封射将將尉尊尋對小少尔尘尚尤尧就尹层居展層履屯山岐岗岡岫岭岳岷峡峯峰峻峽崇崑崔崗崙崧嵇嶺嶽川州左巨巩已巴市布师希帝帥带師帶常干平年幹幼幽广庄庆序庐库应店庚府废度庫庶康庸廉廓廢廣廬延廷建开弃式引弘张弥張弼彌归当录彞彪彬彭彰後徐徒得從復循徵德徽心必忌志忠忻怀思怡性恂恆恒恢恩恪恬恭恵恺悅悌悫悬悯悼惇惟惠愉愍意愛感愷愼愿慈慎慕慥慧慶憫憲應懋懌懷懸懽懿戈戎成或戚戴戾手才扎扬扶承抚抡拉拜拱拾持挂按振捌换据捷掄授排掛接揚換搢撝撫擊操擎據擴支收改效敏敘敞敦敬数整敷數文斌斐断斯新方於施旌族无日旧早旭时旺旻昀昂昆昌明易昞映春昭昱昼显時晉晋晖晝晟景晳暉暖暢暨曄曆曦曲書曹曼曾替會月有服朗望朝期木未末本札朱朴机朽权杉李杏材杜杞来杨杭杯杰東杲松板极构枋林枘果枝枢枣枥枨枳枵架枸柄柏某柒染柔柘柙柜柞查柯柱柳柽栀标栈栉栋栏树校栩栲根栻格栾桂桃桎桐桓桢档桥桦桧桴梁梅梓梔梗梧梱检棄棍棖棗棟棣棧棨棱椀椅植椟椿楊楔楖楗楚楝楠楣楨楫楮極楶楷楸楹概榆榇榔榕榛榦榨榮榴構槟槻槿樂樊標樞樟模横樸樹樺樽橋橘橙機橺檀檄檉檔檜檝檠檢檯檳櫃櫛櫝櫪櫬欄權欒次欢欣欽止正此武歷歸死殇殤段殷毅母每毓毕毖毗毛氏民水永求汉汛汝江汤汪汭汰汲汴汶決汾沁沂沃沅沈沍沒沔沖沙沛沟没沣沥沧沩沪河治沽況泉泌泓法泗泙泛泠波泥注泫泰泳泻泽泾洁洌洎洛洞津洧洪洲洵洸洽派流浍济浏浑浙浚浣浦浩浮海涂涇涌涘涛涟润涵淀淄淅淇淋淑淖淦淨淮淯深淳淵混添清渊渍渖渚減渡渣渤渥温渭渰游渾湄湍湑湖湘湜湧湯溈源準溝溢溥溪溫溯溱溶滃滄滋滎滕滚滨滬演漕漢漣漦漬漳潁潔潘潙潛潜潞潟潢潤潭潮潼澂澄澈澍澜澣澤澧澮澱激濂濟濠濡濤濬濯濱瀉瀋瀏瀚瀛瀝瀾灃灌火灰灵灿炅炎炜炤炫炬炯炱炳点為炼炽烁烈烊烏烙烛烜烝烟焕焜無焦焭然煇煉煊煌煒煖煙煜煥煦照煽熄熇熙熹熾燃燉燔燕燠燦燧燭燮燿爍爝爟爰爱爲父爾版牛特狐独献猷獨獲獻玄玉王玖玛环现玺珂珍珠理琉琏琚琛琨琪琮琰琳瑚瑛瑞瑩瑪璇璉璋璐璜璟璣璧環璽璿瓊瓜瓯甄甌生用田由申画留畢略畫當疇疾登發百皆皇皋皙盈益监盛盟監盧盱直相盾省看眙真眷睚睢睦睿瞻瞿知矩石硕碩確磐示礼礽社祀祁祉祐祕祖祚祜神祥祯祺祿禄禅禋禎福禔禝禧禨禩禪禮禹秀秉秘秦秩称移程稜稱稽穀穆積穎空窦竇立竒竖章端笔符第筆等筠简箴節範篤篪簡籍类粗系紀約納純素索紫紱紳紹組絡統綏經綬維綱綴綽綿緒線緡緯縉縝縣縮總績繁繆繼續纪纬纯纲纳纵线绂组绍络统绥继绪续绵绶缀缗缩缪缺罗罪置羅美義羹翁翊習翔翟翰翼耀老考者耳耿聊聖聞聪聰聿肃肅肆肇肯胄胙胜胡胤能腊膺臀臊臘臨自至致臺臼舆與興舉舊舍舒舞良色节芝花芳苏苗若英茂范茆荆荊荒荘荡荣荥莅莊莱获莹莽華萊萋萤萧萬葉著葛董蒋蒙蒞蓟蔚蔡蔣蕃蕩蕭蕲薊薛薦藝藩蘄蘇蘊蘭虎虔處虚虛虞號虱蜀蝨融螢血行衍術衔衛衡衢表衮衷袁袞袭裏裔裕裸褒褚襄襲西要覃見規視親覲覺觀见观视觉計訓記訪許詢詭詮認誠誨誼談請諏諟諧諫諮諴諸謀謂謐謙謝謨謹識譜議譽讓计认让记许诚诡诸谈谊谋谢谦谨谷谿豎豐豪豫貝貞負貢貳貴費貽賀賁資賈賓賕賞賢賦質賴賽贐贝贞负贤质贰贵费贺贾赆赇赖赛赤赫赵起超越趙路跳躋車軍軼載輔輝輩輯輿轉车转轮轴载辅辈辉辟辰農辽达过进连迪述迴追适选逊逐通速造逢連進逵逾遂遇遊運過道達遜遠適遵選遼邃還邑邓邠那邦邱邵邹郁郄郑郕郜郡郢郤郧部郭郯都郾鄂鄉鄒鄖鄢鄧鄭鄱酒醇采释釋里重野金釗釘針鈁鈉鈐鈔鈕鈞鈴鈺鉅鉗鉞鉦鉴銅銓銖銘銜銮銲銳鋆鋌鋏錄錙錚錠錢錫錬錯鍊鍍鍔鍛鍰鍲鍵鍼鍾鎈鎔鎧鎬鎮鎰鏃鏘鏞鏟鏡鏢鏤鐘鐵鐶鐸鑄鑊鑌鑑鑕鑛鑠鑣鑲鑾鑿针钉钊钜钞钟钠钤钦钧钫钮钰钱钲钳钺铁铃铄铎铗铜铠铢铤铨铭铮铲铸锐错锡锭键锱锵锷锺锻锾镀镂镇镐镒镔镖镛镜镞镬镳镶長长門開閔閩閬閻闊關闡闢门闵闻闽阅阆阎阜阮阳阴阿陆陈降陕陝陞除陰陳陵陶陸陽隆隐隗隱隲雄雅雍雒雙雞雲零需霍霖霽靈青靖静靜非靳鞏韋韓韜韦韩韬音韶頃項順須頌頎頒頤題額顏顒顓類顥顧顯顷项顺须顾颀颍颐题颜额養餘館饒饶馀馆馬馮駐驕驩驪马驻骄骊體高魏魯鮑鲁鲍鳳鸡鹹麒麗麟黃黄黎黑點黼鼎鼐鼓齊齐齒齡齿龍龙！（），．／：；？［＼］｜");
 /*==subset-tool:main-covered:end==*/
 /*==subset-tool:rare-chars:start==*/
-const RARE_CHARS = new Set("〚〛〪〭〮〯〫〬〱〲𡉺𡊎𡊿𡋕𡋗𡌚𡌦𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡒊𡔇𡵰𡿂𢏅𢣴𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣚁𣚅𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤎅𤎯𤎲𤏴𤐀𤐨𤑐𤬪𦰫𦼈𧣨𧯼𧴲𧽧𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱖𨶲𨼪𩒪𪒯𪤏𪲧𪲨𪳁𪷅𪸔𬃉𬋞𬫷𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰦑𰪥𰷰𰼡𰼧𰼪𰼬𰼱𰽅𰽒");
+const RARE_CHARS = new Set("〚〛〪〭〮〯〫〬〱〲𡉺𡊎𡊿𡋕𡋗𡋺𡌚𡌦𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡑭𡒊𡔇𡵰𡿂𢏅𢒊𢣴𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣘖𣚁𣚅𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤈪𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤎅𤎯𤎱𤎲𤏴𤐀𤐨𤑐𤑡𤬪𥄳𥫄𦓒𦰫𦼈𦽐𧣨𧯼𧴲𧽧𨗄𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬂𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱖𨶲𨼪𩀄𩆤𩒪𪒯𪤏𪲧𪲨𪳁𪷅𪸔𬃉𬉺𬋞𬫷𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰗤𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰟭𰦑𰪥𰯙𰷰𰼡𰼧𰼪𰼫𰼬𰼱𰼲𰽃𰽅𰽒𱮪");
 /*==subset-tool:rare-chars:end==*/
 
 /* ---------- 罕字墨图懒加载（2026-10-15 外置分册） ----------
@@ -798,39 +799,42 @@ function parseData(text) {
        小裸数无歧义），归入末段年数空位；末段年数已书再书者告警弃之；
        空字段静默跳过（留空位合法）；复辟按段顺续（|1435|14|1457|8），
        段年/段数俱得单书（|1617、|9月） */
-    const segs = [];                          /* 即位/在位段（{y,n,u}；y/n 各得为 null＝该段单书） */
+    /* y 为即位年，u 为时长单位或标记，缺栏用 null。仅数字时长有数值 n。 */
+    const segs = [];
+    let durationMark = null;
     for (let i = 3; i < parts.length; i++) {
       const s = (parts[i] || "").trim();
       if (!s) continue;                       /* 空字段＝留空位，静默跳过 */
       if (/^-?\d+$/.test(s) && (+s < 0 || +s >= 100)) {
-        segs.push({ y: +s, n: null, u: "年" });   /* 即位年开新段（年数待续或永缺） */
+        segs.push({ y: +s, n: null, u: null });
         continue;
       }
       const dm = s.match(/^(\d+)(月|天)?$/);   /* 在位年：裸数（<100）＝年，或带 月/天 缀 */
-      if (dm) {
-        const last = segs[segs.length - 1];
-        if (!last) segs.push({ y: null, n: +dm[1], u: dm[2] || "年" });   /* 只书在位年：自立段 */
-        else if (last.n === null) { last.n = +dm[1]; last.u = dm[2] || "年"; }
-        else console.warn("[lineage] 一段只书一个在位年，此字段已弃：", t);
+      const mark = s === "未莅" ? "未蒞" : s;
+      if (!dm && mark !== "未蒞" && mark !== "未逾年") {
+        console.warn("[lineage] 行尾字段应为即位年、数字时长、「未逾年」或「未蒞」，已弃：" + s, t);
         continue;
       }
-      if (s === "未蒞" || s === "未莅") {       /* 未蒞＝受封而未莅任（2026-10-18 用户定谳）：
-                                                   正字「蒞」，异体「莅」照收折正；入在位段
-                                                   u="未蒞"，显示整栏只此二字（详在位栏注） */
-        const last = segs[segs.length - 1];
-        if (!last) segs.push({ y: null, n: 0, u: "未蒞" });   /* 只书未蒞：自立段（无即位年则年检索不中） */
-        else if (last.n === null) { last.n = 0; last.u = "未蒞"; }
-        else console.warn("[lineage] 一段只书一个在位年，此字段已弃：", t);
-        continue;
+      const n = dm ? +dm[1] : null;
+      const u = dm ? dm[2] || "年" : mark;
+      if (!dm) {
+        if (durationMark && durationMark !== u) {
+          console.warn("[lineage] 「未逾年」与「未蒞」不能并书，已弃：" + s, t);
+          continue;
+        }
+        durationMark = u;
       }
-      console.warn("[lineage] 行尾字段非即位年（负数或 ≥100 裸数）亦非在位年（<100 裸数或缀 月/天）亦非「未蒞」，已弃：", t);
+      const last = segs[segs.length - 1];
+      if (!last) segs.push({ y: null, n, u });
+      else if (last.u === null) { last.n = n; last.u = u; }
+      else console.warn("[lineage] 一段只能填写一次在位时长或标记，已弃：" + s, t);
     }
     const node = {
       name: parts[0].trim(),
       ti: (parts[1] || "").trim().replace(/\s+/g, " "),   /* 称号（纯称号，多称号空格接写；首节墨黑、余节朱run） */
       nh: nh,                                   /* 年号（独立段「年號 …」手书，可空；渲染拼接于称号后朱run） */
       mo: (parts[2] || "").trim(),            /* 母亲（可空） */
-      segs: segs,                             /* 即位/在位段（可空；y/n 各得 null＝该段单书；君主藩王之外不书） */
+      segs: segs,                             /* 即位/在位段（可空） */
       xc: xc,                                 /* 序齒（数据行手书；0＝未书，不显示） */
       fym: fym,                               /* 死于非命（true＝名栏末字下缀一点朱；缺省无点） */
       ws: ws,                                 /* 無嗣（true＝排行栏末缀「無嗣」；缺省无） */
@@ -883,6 +887,14 @@ document.body.classList.add("paper-ready");
 /* 优先让字体取得带宽。墨图在后台补入，普通文字无需等待。 */
 if (root) {
   for (const ch of dataText) if (RARE_CHARS.has(ch)) { loadRareInk(); break; }
+}
+// 祖训中有字库未收的扩展区字。只给涉及的段落补字形，保留可复制的原文。
+for (const p of document.querySelectorAll("#zuxun-panel .zux-sec p")) {
+  const text = p.textContent;
+  if ([...text].some(ch => RARE_CHARS.has(ch))) {
+    loadRareInk();
+    setWrapped(p, text, false);
+  }
 }
 
 const main  = document.getElementById("main-content");
@@ -1302,10 +1314,7 @@ focusEdges.forEach(function (e) {
   });
   e.mids = mids;
 });
-const focusInc = new Map();   /* 节点 → 以其为端点的 overlay 边 */
-focusEdges.forEach(function (e) {
-  for (const n of e) { if (!focusInc.has(n)) focusInc.set(n, []); focusInc.get(n).push(e); }
-});
+const focusInc = new Map();   /* 节点 → 两端均在图中的传位边，随布局重建 */
 /* 来回对（同一节点对的双向边，如 祁鎮⇄祁鈺 复辟）：直连双道均布，
    顺接序在前者走上道（lane<0）、在后者走下道（lane>0）；
    lane 仅作符号标记——道高由 laneY 按行高四分位布道（顺接走上四分位、
@@ -1322,15 +1331,41 @@ focusEdges.forEach(function (e) {
   });
 })();
 
-/* 显示范围：图渲染数据块全部人物（宗室尽入图）；显示树即全树
-   （childrenD/parentD＝children/parent）。@throne 名单只做节点属性与线：
-   位次前缀编号、诸栏加粗、朱色传承线——不参与显示取舍 */
-const shown = nodes;
-for (const n of shown) { n.childrenD = n.children; n.parentD = n.parent; }
-
+/* 保留完整父子树用于齿序、检索和传位。显示树只删除收起的后代，
+   支头及指定的直系路径一直可见，新增的旁支按所属支头自动归入。 */
+const branchOf = new Map();    /* 可隐藏的人物 → 支头 */
+const heads = new Set();
+const collapsed = new Set();
+if (board.dataset.foldRoot) {
+  const roots = byNameAll.get(board.dataset.foldRoot) || [];
+  const always = new Set((board.dataset.alwaysOpen || "").split(/\s+/));
+  const keep = new Set();
+  for (const name of (board.dataset.keepPaths || "").split(/\s+/).filter(Boolean)) {
+    for (const person of byNameAll.get(name) || []) {
+      for (let p = person; p && p.name; p = p.parent) keep.add(p);
+    }
+  }
+  // 离线全谱校验和字库采集可直接打开完整视图。
+  const full = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
+  if (roots.length === 1) for (const head of roots[0].children) {
+    if (always.has(head.name)) continue;
+    function visit(n) {
+      if (!keep.has(n)) {
+        branchOf.set(n, head);
+        heads.add(head);
+      }
+      n.children.forEach(visit);
+    }
+    head.children.forEach(visit);
+    if (!full && heads.has(head)) collapsed.add(head);
+  }
+}
+let shown = [], dots = [], boardW = 0;
 const els = new Map();
-const people = document.createDocumentFragment();
-for (const n of shown) {
+const elOwner = new WeakMap();
+const levelH = [], depths = [], levelTop = [];
+const NAME_CX_OFF = COL_W / 2, LINE_GAP = 8;
+function createPerson(n) {
   const d = document.createElement("div");
   const isImp = throneSet.has(n);
   d.className = isImp ? "node imp" : "node";
@@ -1409,7 +1444,7 @@ for (const n of shown) {
       （0天 显零天）；未蒞段整栏优先只显「未蒞」二字（异体「莅」折正字「蒞」）；
       即位段数与年号 run 数互校 */
     const ySegs = n.segs.filter(function (s) { return s.y !== null; });
-    const dSegs = n.segs.filter(function (s) { return s.n !== null; });
+    const dSegs = n.segs.filter(function (s) { return s.u !== null; });
     if (ySegs.length) {
       ji = document.createElement("div"); ji.className = "ji";
       setWrapped(ji, ySegs.map(function (s) {
@@ -1424,6 +1459,12 @@ for (const n of shown) {
         /* 未蒞整栏优先（2026-10-18 用户定谳）：只显「未蒞」二字，不冠「在位」、
            不带数字；与数字段并书之矛盾由 validate 报 WARN，引擎径以未蒞覆盖 */
         setWrapped(zai, "未蒞", true, bad);
+      } else if (dSegs.some(function (s) { return s.u === "未逾年"; })) {
+        /* 某段不足一年且时长未知，无法求和，按原顺序列出已记载的各段。 */
+        const durations = dSegs.map(function (s) {
+          return s.u === "未逾年" ? s.u : hanNum(s.n) + s.u;
+        });
+        setWrapped(zai, "在位" + durations.join("与"), true, bad);
       } else {
         let yrs = 0, mons = 0, dys = 0;
         dSegs.forEach(function (s) {
@@ -1456,178 +1497,248 @@ for (const n of shown) {
   [mo, ji, zai].filter(Boolean).forEach(function (el, i) {
     el.style.left = "calc(50% + " + (NAME_FS / 2 + SIDE_GAP + i * step) + "px)";
   });
-  people.appendChild(d);
-  els.set(n, d);
-}
-board.appendChild(people);
-const dots = board.querySelectorAll(".fym");
-alignDots();
-calibrateFallback(board.querySelectorAll(".ch.fbc, .ch.ink, .ch.ids"));
-alignDots();
-
-/* 1b. 结构保护：量每格字盒相对格缘的内缩，推导布局四边垫，
-   使版框线/列线与任何字盒恒保持 ≥ --lineage-guard 净距（数据换字换宽不破） */
-let insL = Infinity, insR = Infinity;
-for (const n of shown) {
-  const d = els.get(n);
-  let minOff = Infinity, maxOff = -Infinity;
-  n.nameH = n.posH = n.tiH = n.moH = n.rkH = n.jiH = n.zaiH = 0;
-  for (const c of d.children) {
-    const left = c.offsetLeft;
-    minOff = Math.min(minOff, left);
-    maxOff = Math.max(maxOff, left + c.offsetWidth);
-    n[c.classList[0] + "H"] = c.offsetHeight;   /* 栏名与高度字段一一对应，如 name → nameH */
+  if (heads.has(n)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "branch-toggle";
+    button.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      toggleBranch(n, button);
+    });
+    d.appendChild(button);
   }
-  insL = Math.min(insL, minOff);
-  insR = Math.min(insR, COL_W - maxOff);
-  n.minOff = minOff; n.maxOff = maxOff;   /* 左右最外文字块缘（相对格左缘），供浮层侧端口 */
-}
-const GUARD = px("--lineage-guard");
-const padL = Math.max(12, GUARD - insL);          /* 版框左线 → 树最左字盒 */
-const padR = Math.max(12, GUARD - hInsR);         /* 题识最右字盒 → 版框右线 */
-const padT = Math.max(PAD_TOP, GUARD);            /* 版框上线 → 首行字盒 */
-const padB = Math.max(PAD_TOP + FR_B + 8, GUARD); /* 末行字盒 → 版框下线 */
-const padM = 12;                                  /* 树右缘 → 题识条（无线层，仅留白） */
-
-/* 2. 竖排世系：辈分=行（上起，行＝全树深度），显示树同辈按子树宽横向展开；
-   最右留题名条。树区原点＝版框左内缘 + 代标带 + 左垫。
-   列半步方案（补位空列已废——「空洞」根除）：宽与列位同源——跨度恒为
-   诸子列数之和（span = k·PITCH − GAP_X），父中心＝首末子中心均值，得落
-   半列（m 取 .5，父悬两子列正中——经典树画），偶跨不再插空列凑整；
-   兄弟跨度以列预算记账（c.S 累加）、互不重叠，宽度公式与列位同出 k——
-   旧「人名覆盖」缺陷之根因（宽与列位不同源致同格双树、列位逆序）仍无从产生 */
-const ORIGIN = FR_L + GEN_W + padL;
-const dRoot = shown[0];
-(function layoutCells(node) {
-  const cs = node.childrenD;
-  if (!cs.length) { node.k = 1; node.m = 0; node.w = COL_W; return; }
-  let S = 0;
-  for (const c of cs) { layoutCells(c); c.S = S; S += c.k; }   /* c.S＝此前兄弟的列数和 */
-  const first = cs[0], last = cs[cs.length - 1];
-  node.k = S;                                 /* 跨度＝诸子列数和，无补列 */
-  node.m = (first.S + first.m + last.S + last.m) / 2;   /* 中心列序（相对本跨度；得取 .5——父悬两子列正中） */
-  node.w = node.k * PITCH - GAP_X;
-})(dRoot);
-const NAME_CX_OFF = COL_W / 2;   /* 格左缘 → 名字中线（格心） */
-(function placeX(node, x0) {
-  for (const c of node.childrenD) placeX(c, x0 + c.S * PITCH);
-  node.nx = x0 + node.m * PITCH + NAME_CX_OFF;
-})(dRoot, ORIGIN);
-/* 侧端口：该侧最外文字块外缘 ±4px 气口——浮层直连线紧贴其人而不划穿自身诸栏 */
-for (const n of shown) {
-  n.portL = n.nx - NAME_CX_OFF + n.minOff - 4;
-  n.portR = n.nx - NAME_CX_OFF + n.maxOff + 4;
+  d.tabIndex = -1;
+  elOwner.set(d, n);
+  bindPerson(n, d);
+  return d;
 }
 
-/* 3. 行高与行顶（行间留走线道）；无显示节点的辈分不占行（行带/代标亦跳过），
-   代标按真实辈序编号（第N代，@gen-first 锚在位则自锚辈起一号、其上诸辈
-   不占代数），跳辈处留空不补号 */
-const levelH = [];
-for (const n of shown) {
-  levelH[n.depth] = Math.max(levelH[n.depth] || 0, n.nameH, n.posH, n.tiH, n.moH, n.rkH, n.jiH, n.zaiH);
-}
-const depths = [];
-for (let d = 0; d < levelH.length; d++) if (levelH[d]) depths.push(d);
-const levelTop = [];
-let acc = FR_T + padT + FIEF_H;   /* 藩信息行预留行高整树随之下移（无 @fief 之壳 FIEF_H=0 旧态） */
-for (const d of depths) { levelTop[d] = acc; acc += levelH[d] + GAP_Y; }
-const boardH = acc - GAP_Y + padB;
-
-const boardW = ORIGIN + dRoot.w + padM + COL_W + padR + FR_R;  /* 树区 + 题名条 */
-
-/* 3b. 代标：版框内最左代标带，逐辈竖排「第一代…」，与该辈行带垂直居中；
-   锚上诸辈（@gen-first）整带留空白——不建 .gen 元素（用户定谳） */
-for (const d of depths) {
-  const genNo = d + 1 - GEN_ANCHOR;
-  if (genNo < 1) continue;
-  const g = document.createElement("div");
-  g.className = "gen";
-  g.setAttribute("aria-hidden", "true");
-  setWrapped(g, "第" + hanNum(genNo) + "代", true);
-  g.style.left = (FR_L + 8) + "px";
-  g.style.width = (GEN_W - 12) + "px";
-  g.style.top = (levelTop[d] + levelH[d] / 2) + "px";
-  board.appendChild(g);
-}
-calibrateFallback(board.querySelectorAll(".gen .ch.fbc, .gen .ch.ink, .gen .ch.ids"));
-alignDots();
-
-/* 4. 题头：竖题居右，如挂轴卷端题识（无栏线，仅留白条） */
-heading.style.left = (ORIGIN + dRoot.w + padM) + "px";
-heading.style.top = (FR_T + 26 + FIEF_H) + "px";   /* 题识随树同移（藩信息行让位） */
-
-/* 4b. 方印（可选 @seal=图径）：右端题识正下之方印，边长定值 100px、
-   题识块（COL_W 130）下居中；正片叠底令白文透纸。
-   定位规则：恒在题识「文字实际 extent 底缘」之下再空 SEAL_GAP，不覆字——
-   盒高（offsetHeight）不保证等于竖排文字实 extent，故以 Range 量文字
-   底缘（视觉px 经 scale 折算回布局px）；字体 swap 完毕度量或变，重定位一次 */
-if (meta.seal) {
-  const sealEl = document.createElement("img");
-  sealEl.className = "seal";
-  sealEl.fetchPriority = "low";
-  sealEl.decoding = "async";
-  sealEl.src = meta.seal;
-  sealEl.alt = "";
-  sealEl.setAttribute("aria-hidden", "true");
-  board.appendChild(sealEl);
-  sealEl.style.width = sealEl.style.height = "100px";
-  sealEl.style.left = (heading.offsetLeft + (COL_W - 100) / 2) + "px";
-  const SEAL_GAP = 24;                          /* 文字底缘与印顶之距（布局px） */
-  const placeSeal = function () {
-    const scale = (sealEl.getBoundingClientRect().width / 100) || 1;   /* 视觉px/布局px（根 zoom） */
-    const hb = heading.getBoundingClientRect();
-    const rr = document.createRange();
-    rr.selectNodeContents(heading);
-    const textBottom = heading.offsetTop + (rr.getBoundingClientRect().bottom - hb.top) / scale;
-    sealEl.style.top = (textBottom + SEAL_GAP) + "px";
-  };
-  placeSeal();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeSeal);
-}
-
-/* 5. 连线：仅父子血缘墨线——每父一梳式正交墨线：父名底垂下至辈间廊道
-   之横担（横担横贯其全部子列），各子自横担垂下收于名顶，无箭镞。
-   帝位传承不画线（@throne 名单仅驱动位次与加粗）。墨线竖段只走辈间
-   廊道与名顶上方间隙，不穿字盒。
-   LINE_GAP：出线/入线两端与人名字盒之间的气口——线不触名，观感不连笔 */
-const LINE_GAP = 8;
-let inkPaths = "";
-(function draw(node) {
-  const cs = node.childrenD;
-  if (!cs.length) return;
-  const y0    = levelTop[node.depth] + node.nameH + LINE_GAP;
-  const railY = levelTop[node.depth] + levelH[node.depth] + GAP_Y / 2;
-  let minX = Infinity, maxX = -Infinity;
-  for (const c of cs) { minX = Math.min(minX, c.nx); maxX = Math.max(maxX, c.nx); }
-  inkPaths += "M" + node.nx + " " + y0 + " V" + railY + " ";
-  inkPaths += "M" + minX + " " + railY + " H" + maxX + " ";
-  for (const c of cs) {
-    inkPaths += "M" + c.nx + " " + railY + " V" + (levelTop[c.depth] - LINE_GAP) + " ";
-    draw(c);
+function syncPeople() {
+  shown = nodes.filter(n => !collapsed.has(branchOf.get(n)));
+  for (const [n, el] of els) {
+    if (!collapsed.has(branchOf.get(n))) continue;
+    el.remove();
+    els.delete(n);
   }
-})(dRoot);
-
-/* 5b. 辈分行带：淡墨虚线矩形，横贯树区（树区左缘→右缘），
-   上下缘自该行字盒区各内缩 6px，把行间道留给父子墨线横担 */
-let bandPaths = "";
-for (const d of depths) {
-  const y1 = levelTop[d] - 6, y2 = levelTop[d] + levelH[d] + 6;
-  bandPaths += "M" + ORIGIN + " " + y1 + " H" + (ORIGIN + dRoot.w) +
-               " V" + y2 + " H" + ORIGIN + " Z ";
+  // 只创建本次新展开的人物，按谱序分批插入，原有按钮及其键盘焦点不动。
+  const added = document.createDocumentFragment();
+  for (const n of shown) {
+    n.parentD = n.parent;
+    n.childrenD = n.children.filter(c => !collapsed.has(branchOf.get(c)));
+    let el = els.get(n);
+    if (!el) {
+      el = createPerson(n);
+      els.set(n, el);
+      added.appendChild(el);
+    } else if (added.firstChild) board.insertBefore(added, el);
+    if (heads.has(n)) {
+      const btn = el.querySelector(".branch-toggle");
+      const action = collapsed.has(n) ? "展開" : "收起";
+      btn.textContent = action;
+      btn.setAttribute("aria-expanded", String(!collapsed.has(n)));
+      btn.setAttribute("aria-label", action + n.name + "的支系");
+    }
+  }
+  if (added.firstChild) board.appendChild(added);
+  dots = board.querySelectorAll(".fym");
+  alignDots();
+  calibrateFallback(board.querySelectorAll(".ch.fbc, .ch.ink, .ch.ids"));
+  alignDots();
 }
 
-svg.setAttribute("width", boardW);
-svg.setAttribute("height", boardH);
-svg.innerHTML =
-  (bandPaths ? '<path class="band" d="' + bandPaths.trim() + '"/>' : "") +
-  (inkPaths ? '<path class="ink" d="' + inkPaths.trim() + '"/>' : "");
-
-/* 6. 定位节点（名字中线对齐 nx） */
-for (const n of shown) {
-  const d = els.get(n);
-  d.style.left = (n.nx - NAME_CX_OFF) + "px";
-  d.style.top = levelTop[n.depth] + "px";
+function measureColumns() {
+  /* 1b. 结构保护：量每格字盒相对格缘的内缩，推导布局四边垫，
+     使版框线/列线与任何字盒恒保持 ≥ --lineage-guard 净距（数据换字换宽不破） */
+  let insL = Infinity;
+  for (const n of shown) {
+    const d = els.get(n);
+    let minOff = Infinity, maxOff = -Infinity;
+    n.nameH = n.posH = n.tiH = n.moH = n.rkH = n.jiH = n.zaiH = 0;
+    for (const c of d.children) {
+      const left = c.offsetLeft;
+      minOff = Math.min(minOff, left);
+      maxOff = Math.max(maxOff, left + c.offsetWidth);
+      if (c.classList.contains("branch-toggle")) n.buttonH = c.offsetHeight;
+      else n[c.classList[0] + "H"] = c.offsetHeight;
+    }
+    insL = Math.min(insL, minOff);
+    n.minOff = minOff; n.maxOff = maxOff;   /* 左右最外文字块缘（相对格左缘），供浮层侧端口 */
+  }
+  return insL;
 }
+
+function placeHeadingSeal() {
+  /* 4b. 方印（可选 @seal=图径）：右端题识正下之方印，边长定值 100px、
+     题识块（COL_W 130）下居中；正片叠底令白文透纸。
+     定位规则：恒在题识「文字实际 extent 底缘」之下再空 SEAL_GAP，不覆字——
+     盒高（offsetHeight）不保证等于竖排文字实 extent，故以 Range 量文字
+     底缘（视觉px 经 scale 折算回布局px）；字体 swap 完毕度量或变，重定位一次 */
+  const seal = board.querySelector(".seal");
+  if (seal) {
+    seal.style.left = (heading.offsetLeft + (COL_W - 100) / 2) + "px";
+  } else if (meta.seal) {
+    const sealEl = document.createElement("img");
+    sealEl.className = "seal";
+    sealEl.fetchPriority = "low";
+    sealEl.decoding = "async";
+    sealEl.src = meta.seal;
+    sealEl.alt = "";
+    sealEl.setAttribute("aria-hidden", "true");
+    board.appendChild(sealEl);
+    sealEl.style.width = sealEl.style.height = "100px";
+    sealEl.style.left = (heading.offsetLeft + (COL_W - 100) / 2) + "px";
+    const SEAL_GAP = 24;                          /* 文字底缘与印顶之距（布局px） */
+    const placeSeal = function () {
+      const scale = (sealEl.getBoundingClientRect().width / 100) || 1;   /* 视觉px/布局px（根 zoom） */
+      const hb = heading.getBoundingClientRect();
+      const rr = document.createRange();
+      rr.selectNodeContents(heading);
+      const textBottom = heading.offsetTop + (rr.getBoundingClientRect().bottom - hb.top) / scale;
+      sealEl.style.top = (textBottom + SEAL_GAP) + "px";
+    };
+    placeSeal();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeSeal);
+  }
+}
+
+function layoutTree() {
+  syncPeople();
+  levelH.length = depths.length = levelTop.length = 0;
+  board.querySelectorAll(".gen").forEach(g => g.remove());
+
+  const insL = measureColumns();
+  const GUARD = px("--lineage-guard");
+  const padL = Math.max(12, GUARD - insL);          /* 版框左线 → 树最左字盒 */
+  const padR = Math.max(12, GUARD - hInsR);         /* 题识最右字盒 → 版框右线 */
+  const padT = Math.max(PAD_TOP, GUARD);            /* 版框上线 → 首行字盒 */
+  const padB = Math.max(PAD_TOP + FR_B + 8, GUARD); /* 末行字盒 → 版框下线 */
+  const padM = 12;                                  /* 树右缘 → 题识条（无线层，仅留白） */
+
+  /* 2. 竖排世系：辈分=行（上起，行＝全树深度），显示树同辈按子树宽横向展开；
+     最右留题名条。树区原点＝版框左内缘 + 代标带 + 左垫。
+     列半步方案（补位空列已废——「空洞」根除）：宽与列位同源——跨度恒为
+     诸子列数之和（span = k·PITCH − GAP_X），父中心＝首末子中心均值，得落
+     半列（m 取 .5，父悬两子列正中——经典树画），偶跨不再插空列凑整；
+     兄弟跨度以列预算记账（c.S 累加）、互不重叠，宽度公式与列位同出 k——
+     旧「人名覆盖」缺陷之根因（宽与列位不同源致同格双树、列位逆序）仍无从产生 */
+  const ORIGIN = FR_L + GEN_W + padL;
+  const dRoot = shown[0];
+  (function layoutCells(node) {
+    const cs = node.childrenD;
+    if (!cs.length) { node.k = 1; node.m = 0; node.w = COL_W; return; }
+    let S = 0;
+    for (const c of cs) { layoutCells(c); c.S = S; S += c.k; }   /* c.S＝此前兄弟的列数和 */
+    const first = cs[0], last = cs[cs.length - 1];
+    node.k = S;                                 /* 跨度＝诸子列数和，无补列 */
+    node.m = (first.S + first.m + last.S + last.m) / 2;   /* 中心列序（相对本跨度；得取 .5——父悬两子列正中） */
+    node.w = node.k * PITCH - GAP_X;
+  })(dRoot);
+  (function placeX(node, x0) {
+    for (const c of node.childrenD) placeX(c, x0 + c.S * PITCH);
+    node.nx = x0 + node.m * PITCH + NAME_CX_OFF;
+  })(dRoot, ORIGIN);
+  /* 侧端口：该侧最外文字块外缘 ±4px 气口——浮层直连线紧贴其人而不划穿自身诸栏 */
+  for (const n of shown) {
+    n.portL = n.nx - NAME_CX_OFF + n.minOff - 4;
+    n.portR = n.nx - NAME_CX_OFF + n.maxOff + 4;
+  }
+
+  /* 3. 行高与行顶（行间留走线道）；无显示节点的辈分不占行（行带/代标亦跳过），
+     代标按真实辈序编号（第N代，@gen-first 锚在位则自锚辈起一号、其上诸辈
+     不占代数），跳辈处留空不补号 */
+  for (const n of shown) {
+    levelH[n.depth] = Math.max(levelH[n.depth] || 0, n.nameH, n.posH, n.tiH, n.moH, n.rkH, n.jiH, n.zaiH);
+  }
+  // 各支头同辈。印钮排在本行最高文字栏下方，墨线、朱线从钮底起笔。
+  for (const head of heads) {
+    const top = levelH[head.depth] + 10;
+    const el = els.get(head);
+    el.querySelector(".branch-toggle").style.top = top + "px";
+    head.branchBottom = top + head.buttonH;
+    el.style.height = head.branchBottom + "px";
+  }
+  for (const head of heads) levelH[head.depth] = Math.max(levelH[head.depth], head.branchBottom);
+  for (let d = 0; d < levelH.length; d++) if (levelH[d]) depths.push(d);
+  let acc = FR_T + padT + FIEF_H;   /* 藩信息行预留行高整树随之下移（无 @fief 之壳 FIEF_H=0 旧态） */
+  for (const d of depths) { levelTop[d] = acc; acc += levelH[d] + GAP_Y; }
+  const boardH = acc - GAP_Y + padB;
+
+  boardW = ORIGIN + dRoot.w + padM + COL_W + padR + FR_R;  /* 树区 + 题名条 */
+
+  /* 3b. 代标：版框内最左代标带，逐辈竖排「第一代…」，与该辈行带垂直居中；
+     锚上诸辈（@gen-first）整带留空白——不建 .gen 元素（用户定谳） */
+  for (const d of depths) {
+    const genNo = d + 1 - GEN_ANCHOR;
+    if (genNo < 1) continue;
+    const g = document.createElement("div");
+    g.className = "gen";
+    g.setAttribute("aria-hidden", "true");
+    setWrapped(g, "第" + hanNum(genNo) + "代", true);
+    g.style.left = (FR_L + 8) + "px";
+    g.style.width = (GEN_W - 12) + "px";
+    g.style.top = (levelTop[d] + levelH[d] / 2) + "px";
+    board.appendChild(g);
+  }
+  calibrateFallback(board.querySelectorAll(".gen .ch.fbc, .gen .ch.ink, .gen .ch.ids"));
+  alignDots();
+
+  /* 4. 题头：竖题居右，如挂轴卷端题识（无栏线，仅留白条） */
+  heading.style.left = (ORIGIN + dRoot.w + padM) + "px";
+  heading.style.top = (FR_T + 26 + FIEF_H) + "px";   /* 题识随树同移（藩信息行让位） */
+
+  placeHeadingSeal();
+
+  /* 5. 连线：仅父子血缘墨线——每父一梳式正交墨线：父名底垂下至辈间廊道
+     之横担（横担横贯其全部子列），各子自横担垂下收于名顶，无箭镞。
+     帝位传承不画线（@throne 名单仅驱动位次与加粗）。墨线竖段只走辈间
+     廊道与名顶上方间隙，不穿字盒。
+     LINE_GAP：出线/入线两端与人名字盒之间的气口——线不触名，观感不连笔 */
+  let inkPaths = "";
+  (function draw(node) {
+    const cs = node.childrenD;
+    if (!cs.length) return;
+    const y0    = lineStart(node);
+    const railY = levelTop[node.depth] + levelH[node.depth] + GAP_Y / 2;
+    let minX = Infinity, maxX = -Infinity;
+    for (const c of cs) { minX = Math.min(minX, c.nx); maxX = Math.max(maxX, c.nx); }
+    inkPaths += "M" + node.nx + " " + y0 + " V" + railY + " ";
+    inkPaths += "M" + minX + " " + railY + " H" + maxX + " ";
+    for (const c of cs) {
+      inkPaths += "M" + c.nx + " " + railY + " V" + (levelTop[c.depth] - LINE_GAP) + " ";
+      draw(c);
+    }
+  })(dRoot);
+
+  /* 5b. 辈分行带：淡墨虚线矩形，横贯树区（树区左缘→右缘），
+     上下缘自该行字盒区各内缩 6px，把行间道留给父子墨线横担 */
+  let bandPaths = "";
+  for (const d of depths) {
+    const y1 = levelTop[d] - 6, y2 = levelTop[d] + levelH[d] + 6;
+    bandPaths += "M" + ORIGIN + " " + y1 + " H" + (ORIGIN + dRoot.w) +
+                 " V" + y2 + " H" + ORIGIN + " Z ";
+  }
+
+  svg.setAttribute("width", boardW);
+  svg.setAttribute("height", boardH);
+  svg.innerHTML =
+    (bandPaths ? '<path class="band" d="' + bandPaths.trim() + '"/>' : "") +
+    (inkPaths ? '<path class="ink" d="' + inkPaths.trim() + '"/>' : "");
+
+  /* 6. 定位节点（名字中线对齐 nx） */
+  for (const n of shown) {
+    const d = els.get(n);
+    d.style.left = (n.nx - NAME_CX_OFF) + "px";
+    d.style.top = levelTop[n.depth] + "px";
+  }
+  board.style.width = boardW + "px";
+  board.style.height = boardH + "px";
+  svg.appendChild(focusPath);
+  inkEl = svg.querySelector("path.ink");
+  resetRoutes();
+  indexKeyboard();
+}
+
+function lineStart(n) { return levelTop[n.depth] + (n.branchBottom || n.nameH) + LINE_GAP; }
 
 /* 7. 悬浮传位层（渐进增强：默认面无浮层）——hover 浮现、移开即净；
    点击钉住（再点同帝解除、点他帝改钉、点空白解除），钉住中 hover 不生效。
@@ -1684,8 +1795,7 @@ for (const n of shown) {
    淡出仅人员：无关者 .dim 半透明，墨线整条退 0.35 作背景，行带/代标不淡 */
 const focusPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
 focusPath.setAttribute("class", "focus");
-svg.appendChild(focusPath);
-const inkEl = svg.querySelector("path.ink");
+let inkEl;
 const arrowD = function (x, y) {   /* 下向尖：收于顶端口 */
   return " M" + (x - 5) + " " + (y - 7) + " L" + x + " " + y + " L" + (x + 5) + " " + (y - 7);
 };
@@ -1711,7 +1821,7 @@ const routeEdge = function (e, runs) {
   runs = runs || [];
   if (b.parentD === a) {                        /* R1 父死子继：复用墨线梳路 */
     const railY = levelTop[a.depth] + levelH[a.depth] + GAP_Y / 2;
-    const yA = levelTop[a.depth] + a.nameH + LINE_GAP;
+    const yA = lineStart(a);
     const yB = levelTop[b.depth] - LINE_GAP;
     return "M" + a.nx + " " + yA + " V" + railY + " H" + b.nx + " V" + yB + arrowD(b.nx, yB);
   }
@@ -1726,7 +1836,7 @@ const routeEdge = function (e, runs) {
                                                    侧口出线之横段必回穿自身字格（端点豁免致 R7 不拦、
                                                    折少反胜），多出一段骑名横担——改沿 R1 梳路轴底出
                                                    直降顶入（朱覆墨重描、零横段）2026-10-16 */
-      const yA = levelTop[a.depth] + a.nameH + LINE_GAP;
+      const yA = lineStart(a);
       return "M" + a.nx + " " + yA + " V" + yB + arrowD(a.nx, yB);
     }
     const y = nameMidY(a);
@@ -1748,7 +1858,7 @@ const routeEdge = function (e, runs) {
 };
 /* ---- R7 避层：候选生成与逐段校验（规则详上注 R7） ---- */
 const railYOf = function (d) { return levelTop[d] + levelH[d] + GAP_Y / 2; };
-const cellH = function (n) { return Math.max(n.nameH, n.posH, n.tiH, n.rkH, n.moH, n.jiH, n.zaiH); };
+const cellH = function (n) { return n.branchBottom || Math.max(n.nameH, n.posH, n.tiH, n.rkH, n.moH, n.jiH, n.zaiH); };
 const obsRect = function (n) {   /* 字格：横＝侧端口跨度（含 4px 气口），纵＝行顶至其最深栏底 */
   return { l: n.portL, r: n.portR, t: levelTop[n.depth] - 2,
            b: levelTop[n.depth] + cellH(n) + 2 };
@@ -1797,7 +1907,7 @@ const routeCandidates = function (e, runs) {
   const right = b.nx > a.nx, sgn = right ? 1 : -1;
   const yBt = levelTop[b.depth] - LINE_GAP;
   const topIn = " H" + b.nx + " V" + yBt + arrowD(b.nx, yBt);   /* 廊道横穿→垂降顶入 */
-  const yBot = levelTop[a.depth] + a.nameH + LINE_GAP;          /* 源底出口（名柱，R1 同式） */
+  const yBot = lineStart(a);                                    /* 源底出口（名柱，R1 同式） */
   const yTop = levelTop[a.depth] - LINE_GAP;                    /* 源顶出口（名柱） */
   const railDn = railYOf(a.depth);
   const railUp = a.depth > 0 ? railYOf(a.depth - 1) : null;
@@ -1889,9 +1999,9 @@ const routeCandidates = function (e, runs) {
 /* 长卷按字格左缘排序。由候选横跨范围和最大格宽圈定可能穿过的字格，
    每格至多计一次，端点豁免；pre/suc 硬障在计数前已由 clean 排除。 */
 function makeDimCounter(rects) {
-  const byLeft = rects.slice().sort(function (a, b) { return a.l - b.l; });
+  const byLeft = [...rects.values()].sort(function (a, b) { return a.l - b.l; });
   let maxWidth = 0;
-  for (const r of rects) maxWidth = Math.max(maxWidth, r.r - r.l);
+  for (const r of byLeft) maxWidth = Math.max(maxWidth, r.r - r.l);
   return function (e, segs) {
     let left = Infinity, right = -Infinity;
     for (const s of segs) {
@@ -1907,7 +2017,7 @@ function makeDimCounter(rects) {
     let count = 0;
     for (let i = lo; i < byLeft.length && byLeft[i].l <= right; i++) {
       const r = byLeft[i];
-      if (r === rects[e[0].uid] || r === rects[e[1].uid]) continue;
+      if (r === rects.get(e[0]) || r === rects.get(e[1])) continue;
       for (const s of segs) {
         if (segHits(s, r)) { count++; break; }
       }
@@ -1969,20 +2079,20 @@ const routeOne = function (e, runs, taken, obs, countDim, midObs) {
    互避 taken 依规范序（R1 梳路先、余按全局边序）累积——惟同屏方能互碍，
    两边共现仅当同悬一端点，故 taken 只取与本边共端点之先路由边 */
 function* routeInOrder() {
-  const order = focusEdges.slice().sort(function (x, y) {
+  const order = focusEdges.filter(e => els.has(e[0]) && els.has(e[1])).sort(function (x, y) {
     return (y[1].parentD === y[0] ? 1 : 0) - (x[1].parentD === x[0] ? 1 : 0);
   });
   const runs = [];
   order.forEach(function (e) {
     if (e[1].parentD === e[0]) runs.push({ c: e[0].depth, lo: Math.min(e[0].nx, e[1].nx), hi: Math.max(e[0].nx, e[1].nx) });
   });
-  const rects = shown.map(obsRect);             /* uid 即 shown 下标，每人只量算一次 */
+  const rects = new Map(shown.map(n => [n, obsRect(n)]));
   const countDim = makeDimCounter(rects);
   const routed = new Map();                     /* 已定算边 → 线段 */
   for (const e of order) {
     const obs = [];
     for (const n of [e.pre, e.suc]) {
-      if (n && n !== e[0] && n !== e[1]) obs.push(rects[n.uid]);
+      if (rects.has(n) && n !== e[0] && n !== e[1]) obs.push(rects.get(n));
     }
     const taken = [];
     const adjacent = new Set([...focusInc.get(e[0]), ...focusInc.get(e[1])]);
@@ -2000,7 +2110,7 @@ function* routeInOrder() {
       });
     }
     /* 乙案收紧触发：居间成员格视同硬障（穿之方改绕），无关淡者穿直容忍 */
-    const midObs = (e.mids || []).map(function (m) { return rects[m.uid]; });
+    const midObs = e.mids.map(m => rects.get(m)).filter(Boolean);
     const pick = routeOne(e, runs, taken, obs, countDim, midObs);
     routed.set(e, pick.segs);
     e.d = pick.d;
@@ -2008,7 +2118,25 @@ function* routeInOrder() {
   }
 }
 /* 空闲预计算和交互共用游标，既不重算，也不随悬停顺序改变避让结果。 */
-const routes = routeInOrder();
+let routes, warming = false;
+function resetRoutes() {
+  focusPath.setAttribute("d", "");
+  focusInc.clear();
+  for (const e of focusEdges) {
+    e.d = undefined;
+    if (!els.has(e[0]) || !els.has(e[1])) continue;
+    for (const n of e) {
+      if (!focusInc.has(n)) focusInc.set(n, []);
+      focusInc.get(n).push(e);
+    }
+  }
+  // 重排时丢弃旧坐标，已排队的空闲回调改用新迭代器。
+  routes = routeInOrder();
+  if (focusInc.size && !warming) {
+    warming = true;
+    requestAnimationFrame(scheduleRoutes);
+  }
+}
 function ensureRoutes(edges) {
   for (const e of edges) {
     while (e.d === undefined) {
@@ -2023,11 +2151,10 @@ function scheduleRoutes() {
 function warmRoutes(deadline) {
   const until = performance.now() + 5;
   do {
-    if (routes.next().done) return;
+    if (routes.next().done) { warming = false; return; }
   } while (performance.now() < until && (!deadline || deadline.timeRemaining() > 1));
   scheduleRoutes();
 }
-if (focusEdges.length) requestAnimationFrame(scheduleRoutes);
 let hovered = null, pinned = null;
 const applyFocus = function (node) {
   if (!node) {
@@ -2044,9 +2171,15 @@ const applyFocus = function (node) {
   inkEl.style.opacity = "0.35";
   focusPath.setAttribute("d", edges.map(function (e) { return e.d; }).join(" "));
 };
-for (const n of shown) {
-  if (!hoverables.has(n)) continue;   /* 单人名单成员亦挂悬浮（无边＝无朱线，淡出照旧） */
-  const el = els.get(n);
+function bindPerson(n, el) {
+  el.addEventListener("click", function () { setHash(n); });
+  if (fiefBar) {
+    el.addEventListener("mouseenter", function () { fiefHover = n; if (!pinned) syncFief(); });
+    el.addEventListener("mouseleave", function () {
+      if (fiefHover === n) { fiefHover = null; if (!pinned) syncFief(); }
+    });
+  }
+  if (!hoverables.has(n)) return;
   el.classList.add("hov");
   el.addEventListener("mouseenter", function () { hovered = n; if (!pinned) applyFocus(n); });
   el.addEventListener("mouseleave", function () { hovered = null; if (!pinned) applyFocus(null); });
@@ -2118,13 +2251,6 @@ const syncFief = function () {
   wrapFiefDots(fiefNameEl); wrapFiefDots(fiefTxtEl);
 };
 if (fiefBar) {
-  for (const n of shown) {
-    const el = els.get(n);
-    el.addEventListener("mouseenter", function () { fiefHover = n; if (!pinned) syncFief(); });
-    el.addEventListener("mouseleave", function () {
-      if (fiefHover === n) { fiefHover = null; if (!pinned) syncFief(); }
-    });
-  }
   const pinTick = function () {
     /* 判据 r.top<0 严格小于：卷首自然位 slot top 恰 0，页顶不误钉。
        钉住下界＝board 底缘（sticky 之高容器等价物）而非 slot 底缘——
@@ -2149,15 +2275,17 @@ if (fiefBar) {
    朱色虚线圈名字栏——与 found 朱晕（定位闪）判然：一为「人在哪」、
    一为「找着了谁」。触屏/无键盘端零感知（无焦点即无框，节点不添噪） */
 const byDepthX = new Map();   /* 辈分 → 该辈节点按名字中线横序（「列」序） */
-for (const n of shown) {
-  if (!byDepthX.has(n.depth)) byDepthX.set(n.depth, []);
-  byDepthX.get(n.depth).push(n);
-}
-byDepthX.forEach(function (a) { a.sort(function (x, y) { return x.nx - y.nx; }); });
-const elOwner = new Map();    /* 节点元素 → 节点（键盘事件委托反查） */
-for (const n of shown) { const d = els.get(n); d.tabIndex = -1; elOwner.set(d, n); }
 let kCur = firstPerson;
-if (kCur) els.get(kCur).tabIndex = 0;
+function indexKeyboard() {
+  byDepthX.clear();
+  for (const n of shown) {
+    if (!byDepthX.has(n.depth)) byDepthX.set(n.depth, []);
+    byDepthX.get(n.depth).push(n);
+  }
+  byDepthX.forEach(row => row.sort((a, b) => a.nx - b.nx));
+  if (!els.has(kCur)) kCur = branchOf.get(kCur) || firstPerson;
+  els.get(kCur).tabIndex = 0;
+}
 const kSet = function (n, doFocus) {   /* 移漫游制表位；doFocus 则真移焦并滚入视口 */
   if (!n) return;
   if (kCur && kCur !== n) els.get(kCur).tabIndex = -1;
@@ -2175,6 +2303,7 @@ const nearestByX = function (row, x) {   /* 行内横距最近者 */
   return t;
 };
 board.addEventListener("keydown", function (ev) {
+  if (ev.target.matches(".branch-toggle")) return;  /* 按钮保留原生回车、空格 */
   const el = ev.target.closest && ev.target.closest(".node");
   if (!el) return;
   const n = elOwner.get(el);
@@ -2199,8 +2328,42 @@ board.addEventListener("keydown", function (ev) {
   if (t) { ev.preventDefault(); kSet(t, true); }
 });
 
-board.style.width = boardW + "px";
-board.style.height = boardH + "px";
+function toggleBranch(head, button) {
+  const before = button.getBoundingClientRect();
+  if (!collapsed.delete(head)) collapsed.add(head);
+  const hidingSelection = collapsed.has(head) && branchOf.get(linkedPerson) === head;
+  hovered = pinned = fiefHover = null;
+  layoutTree();
+  applyFocus(null);
+  syncFief();
+  if (hidingSelection) setHash(head);
+  // 用按钮的屏幕位移校正滚动量。根字号缩放与手机画板缩放彼此独立。
+  const after = button.getBoundingClientRect();
+  const scale = main.getBoundingClientRect().width / main.offsetWidth || 1;
+  main.scrollLeft += (after.left - before.left) / scale;
+  if (after.top !== before.top) window.scrollBy({ top: after.top - before.top, behavior: "instant" });
+}
+
+// 长卷两端的支头可能远在首屏之外。跳转只移动视野，保持各支收展状态。
+if (heads.size) {
+  const nav = document.createElement("nav");
+  nav.id = "branch-nav";
+  nav.setAttribute("aria-label", "各藩位置");
+  for (const head of heads) {
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.textContent = fiefOf.get(head)?.name || head.name;
+    jump.title = "前往" + head.name + "的收展按鈕";
+    jump.addEventListener("click", function () {
+      const toggle = els.get(head).querySelector(".branch-toggle");
+      toggle.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      toggle.focus({ preventScroll: true });
+      kSet(head, false);
+    });
+    nav.appendChild(jump);
+  }
+  document.body.appendChild(nav);
+}
 
 /* ── 寻人与深链（渐进增强：DOM 全由引擎生成，壳零改） ──────────────
    寻人：右下角朱印「尋」点开输入条，名/称号/年号/母即时索（子串即中，
@@ -2213,64 +2376,77 @@ board.style.height = boardH + "px";
      阿拉伯或汉字数字（含单位字按位值、纯数字字逐位拼接，详 yearQuery 注），
      中其年在位者：闭区间 [即位年, 即位年＋在位数]，复辟逐段独立折算、
      小笺第二行只显所中段起讫（在位一三四五至一四四九）；欠在位数或
-     月/天精度只中即位年当年，无即位年之段不中；结果按段起始年升序，
+     书月、天、「未逾年」只中即位年当年，无即位年之段不中；结果按段起始年升序，
      同年按级（@throne 键号）、同级按代数。
    深链（2026-10-15 起年深链并收）：#人名 字体就绪后立即定位加亮，
      点任一节点回写 hash（replaceState 不污历史）——博文
      可径链某人某格；#年=1449（前/公元前负轴、汉字数字均认，口径同年
      检索）定位段起始年升序之首条并留年榜小笺——博文可径链时间点。
-     重名（占位名）取文档序第一；寻人与深链共一定位函数。
+     缺字重名者用附加称号等信息的链接区分。只给姓名时取文档序第一人。
    键盘导航（2026-10-15）：漫游 tabindex 入板（初态始祖，定位随移），
      ↑↓走辈（父/最近子，无子落下一辈最近列）、←→走列（同辈相邻）、
      Enter/空格＝点击（深链回写＋君主钉传位层）、Esc 解除钉住——详
      「键盘导航」节注。
-   @alias 别名（_falias）并入名字级名次：全同=0、子串=1，与主名同权；
+   @alias 别名（_falias）并入名字级名次：主名原字全同优先，折叠全同=0、子串=1；
      候选小笺仍只显主名，#别名 深链亦定位（locate 后回写主名）。
    简繁：查询与节点字段同表折叠为简体再比——输入「朱祁镇」即中「朱祁鎮」。
      表由 tools/gen-t2s.mjs 据内收 OpenCC 字表生成（数据块用字之繁简
      对照全集，数据添字后重跑即补，表字随 subset-fonts.mjs 自动入子集）；
      表只求自洽（同字同折、两侧一致），不求语言学精确，幹/乾多归一无碍
      匹配。折叠字段 _f* 建索引时一次算成。 */
-/* T2S 表：tools/gen-t2s.mjs 据内收 OpenCC 字表生成（513 对＝数据块用字繁简对照全集∪旧表），勿手改；数据添字后重跑该工具，再 subset-fonts.mjs（表字自动入子集）。 */
+/* T2S 表：tools/gen-t2s.mjs 据内收 OpenCC 字表生成（598 对＝数据块用字繁简对照全集∪旧表），勿手改；数据添字后重跑该工具，再 subset-fonts.mjs（表字自动入子集）。 */
 const T2S_SRC =
-  "乾佔來侖倉個倫側傑傳僑儀兒兗內兩別剛劉勝勳勵區厲吳呂啟喚單嚴國圖堅堯場塊塏塒塗塢塤塵" +
-  "壇壎壚壟壽嬪嬰孫宮寧審寫寶將尋對層岡峯峽崗嶺嶽師帶幹庫廢廣廬張彌後復恆愛愨愷慶憖憫憲" +
-  "應懷懸掄掛揚換撫擊據敘數於時晉晝暉曆書會東梔棄棖棗棟棡棧椲楊楨極榘榦榮構槤槮樂樅標樞" +
-  "樢樳樸樹樺樿橋機檉檔檜檟檢檯檳櫃櫛櫝櫧櫬櫸欄權欏欒欽歷歸殤決沒沖況涇淥淨淵淶減渾湞湧" +
-  "湯溈準溝溫滄滎滬漢漣漬漵潁潔潙潚潛潤潿澐澠澤澩澮澱濟濤濰濱瀋瀏瀘瀝瀾灃為烏烴無煉煒煙" +
-  "煥熅熲熾燁燉燦燭爍爲爾獨獲獻瑩瑪璉環璸璽瓊甌畢畫當發監盧碩碽祐祕祿禎禕禪禮稜稱竇筆節" +
-  "範簡紀納純紱紹絡統綏綬綱綴綿緒線緡緯縣縮繆繼續羅義聖聞聰肅臘臨臺與興荊莊華萊萬葉蒞蔣" +
-  "蕩蕭薊蘄蘇蘭虛號蝨蟣衛袞裏襲見視親覺觀計記訢許詭認誠誼談諸謀謙謝謹讓谿豎豐貝貞負貳貴" +
-  "費賀賈賓賕賢質賴賽贐趙車軍載輔輝輩輿轉農連進遊過達遜選遼鄉鄒鄖鄧鄭釋釗釘釤釾鈁鈔鈕鈞" +
-  "鈦鈮鈴鈺鉅鉉鉗鉞鉦鉻銅銑銓銘銜銪銳鋃鋌鋏鋙鋥鋮錄錙錚錡錢錫錯鍈鍍鍔鍠鍰鍵鍺鍼鍾鎔鎘鎡" +
-  "鎣鎦鎧鎬鎮鎰鏃鏐鏘鏜鏞鏟鏡鏢鏤鏵鏺鐔鐘鐯鐳鐵鐶鐸鑄鑊鑌鑑鑕鑠鑣鑲鑾鑿長門開閔閩閬閻關" +
-  "闢陝陞陰陳陸陽隱雙雞雲靈靜鞏韋韓韜頃項順須頎頤題額顏顒類顧顯餘館饒馬馮駐驕驩驪魯鮑鰾" +
-  "鳳鹹麗黃點黶齊齒龍";
+  "䜣䥩乾佔來侖倉個倫側傑傳僅僑儀兒兗內兩別剛劉勛勝勲勳勵區厲吳呂啓啟喚單嚴國圖埨堅堯場" +
+  "塊塏塒塗塢塤塵墠墰壇壎壐壚壜壟壽嬪嬰孫宮寧審寫寶將尋對層岡峯峽崑崗崙嶺嶽師帶幹庫廢廣" +
+  "廬張彌後復恆愛愨愷愼慶憖憫憲應懷懸掄掛揚換撫擊據敘數於時晉晝暉曆書會東枱桱梔棄棖棗棟" +
+  "棡棧椲楊楨極榘榦榮構槤槮樂樅標樞樢樳樸樹樺樿橋機檉檔檜檟檢檯檳櫃櫍櫛櫝櫧櫪櫬櫸欄權欏" +
+  "欒欓欽歷歸殤決沒沖況涇淥淨淵淶渖減渾湞湧湯溈準溝溫滄滎滬漢漣漬漵潁潔潙潚潛潤潿澐澠澤" +
+  "澩澮澱濟濤濰濱瀉瀋瀏瀘瀝瀾灃為烏烴無煉煒煙煥熅熲熾燀燁燉燖燦燭爍爲爾獨獲獻瑩瑪璉環璸" +
+  "璽瓊甌畢畫當發監盧碩碽祐祕祿禎禕禪禮稜稱穀竇筆節範簡紀納純紱紹組絡統綏綬綱綴綿緒線緡" +
+  "緯縣縮繆繼續羅義聖聞聰肅臘臨臺與興舊荊莊華萊萬葉蒞蔣蕩蕭薊蘄蘇蘭虛號蝨螢蟣衛袞裏襲見" +
+  "視親覺觀計記訢許詝詭認誠誼談諴諸謀謙謝謹譓譞讓谿豎豐貝貞負貳貴費賀賈賓賕賢質賴賽贐趙" +
+  "車軍載輔輝輩輿轉農連進遊過達遜選遼鄉鄒鄖鄧鄭釋釗釘針釤釴釾鈁鈉鈐鈔鈕鈞鈦鈮鈴鈺鉅鉉鉗" +
+  "鉞鉦鉷鉻銅銑銓銖銘銜銪銳鋃鋌鋏鋐鋗鋙鋥鋮鋹錄錙錚錠錡錢錤錫錯鍈鍊鍍鍔鍛鍠鍰鍵鍺鍼鍾鎔" +
+  "鎘鎡鎣鎦鎧鎬鎮鎰鏃鏐鏘鏜鏞鏟鏡鏢鏤鏵鏺鐄鐇鐔鐘鐯鐳鐵鐶鐸鑄鑊鑌鑑鑕鑠鑣鑲鑾鑿钜锺長門" +
+  "開閔閩閬閻關闢陝陞陰陳陸陽隱雙雞雲靈靜鞏韋韓韜頃項順須頎頤題額顏顒類顧顯餘館饒馀馬馮" +
+  "駐驕驩驪魯鮑鰾鱔鳳鹹麗黃點黶齊齒龍𡑭𣔌𣘴𣚚𤇭𨱁𨱅𨱈𨱒𨱓𨸋𪢸𪨧𪪏𪳗𪶄𪸕𪸩𪹳𫓴𫓵𫓺𫓽𫓾𫔀" +
+  "𫔂𫔈𫔑𫔭𫚍𫞚𫞠𫞡𫟡𫟿";
 const T2S_DST =
-  "干占来伦仓个伦侧杰传侨仪儿兖内两别刚刘胜勋励区厉吴吕启唤单严国图坚尧场块垲埘涂坞埙尘" +
-  "坛埙垆垄寿嫔婴孙宫宁审写宝将寻对层冈峰峡岗岭岳师带干库废广庐张弥后复恒爱悫恺庆慭悯宪" +
-  "应怀悬抡挂扬换抚击据叙数于时晋昼晖历书会东栀弃枨枣栋㭎栈㭏杨桢极矩干荣构梿椮乐枞标枢" +
-  "㭤桪朴树桦椫桥机柽档桧槚检台槟柜栉椟槠榇榉栏权椤栾钦历归殇决没冲况泾渌净渊涞减浑浈涌" +
-  "汤沩准沟温沧荥沪汉涟渍溆颍洁沩㴋潜润涠沄渑泽泶浍淀济涛潍滨沈浏泸沥澜沣为乌烃无炼炜烟" +
-  "焕煴颎炽烨炖灿烛烁为尔独获献莹玛琏环瑸玺琼瓯毕画当发监卢硕䂵佑秘禄祯祎禅礼棱称窦笔节" +
-  "范简纪纳纯绂绍络统绥绶纲缀绵绪线缗纬县缩缪继续罗义圣闻聪肃腊临台与兴荆庄华莱万叶莅蒋" +
-  "荡萧蓟蕲苏兰虚号虱虮卫衮里袭见视亲觉观计记欣许诡认诚谊谈诸谋谦谢谨让溪竖丰贝贞负贰贵" +
-  "费贺贾宾赇贤质赖赛赆赵车军载辅辉辈舆转农连进游过达逊选辽乡邹郧邓郑释钊钉钐䥺钫钞钮钧" +
-  "钛铌铃钰巨铉钳钺钲铬铜铣铨铭衔铕锐锒铤铗铻锃铖录锱铮锜钱锡错锳镀锷锽锾键锗针钟镕镉镃" +
-  "蓥镏铠镐镇镒镞镠锵镗镛铲镜镖镂铧䥽镡钟䦃镭铁镮铎铸镬镔鉴锧铄镳镶銮凿长门开闵闽阆阎关" +
-  "辟陕升阴陈陆阳隐双鸡云灵静巩韦韩韬顷项顺须颀颐题额颜颙类顾显余馆饶马冯驻骄欢丽鲁鲍鳔" +
-  "凤咸丽黄点黡齐齿龙";
+  "欣𨱖干占来仑仓个伦侧杰传仅侨仪儿兖内两别刚刘勋胜勋勋励区厉吴吕启启唤单严国图𫭢坚尧场" +
+  "块垲埘涂坞埙尘𫮃坛坛埙玺垆坛垄寿嫔婴孙宫宁审写宝将寻对层冈峰峡昆岗仑岭岳师带干库废广" +
+  "庐张弥后复恒爱悫恺慎庆慭悯宪应怀悬抡挂扬换抚击据叙数于时晋昼晖历书会东台𣐕栀弃枨枣栋" +
+  "㭎栈㭏杨桢极矩干荣构梿椮乐枞标枢㭤桪朴树桦椫桥机柽档桧槚检台槟柜𬃊栉椟槠枥榇榉栏权椤" +
+  "栾𣗋钦历归殇决没冲况泾渌净渊涞沈减浑浈涌汤沩准沟温沧荥沪汉涟渍溆颍洁沩㴋潜润涠沄渑泽" +
+  "泶浍淀济涛潍滨泻沈浏泸沥澜沣为乌烃无炼炜烟焕煴颎炽𬊤烨炖𬊈灿烛烁为尔独获献莹玛琏环瑸" +
+  "玺琼瓯毕画当发监卢硕䂵佑秘禄祯祎禅礼棱称谷窦笔节范简纪纳纯绂绍组络统绥绶纲缀绵绪线缗" +
+  "纬县缩缪继续罗义圣闻聪肃腊临台与兴旧荆庄华莱万叶莅蒋荡萧蓟蕲苏兰虚号虱萤虮卫衮里袭见" +
+  "视亲觉观计记欣许𬣞诡认诚谊谈𫍯诸谋谦谢谨𬤝𫍽让溪竖丰贝贞负贰贵费贺贾宾赇贤质赖赛赆赵" +
+  "车军载辅辉辈舆转农连进游过达逊选辽乡邹郧邓郑释钊钉针钐𬬩䥺钫钠钤钞钮钧钛铌铃钰巨铉钳" +
+  "钺钲𫟹铬铜铣铨铢铭衔铕锐锒铤铗𬭎𫓶铻锃铖𬬮录锱铮锭锜钱𫓹锡错锳炼镀锷锻锽锾键锗针钟镕" +
+  "镉镃蓥镏铠镐镇镒镞镠锵镗镛铲镜镖镂铧䥽𨱑𫔍镡钟䦃镭铁镮铎铸镬镔鉴锧铄镳镶銮凿巨钟长门" +
+  "开闵闽阆阎关辟陕升阴陈陆阳隐双鸡云灵静巩韦韩韬顷项顺须颀颐题额颜颙类顾显余馆饶余马冯" +
+  "驻骄欢骊鲁鲍鳔鳝凤咸丽黄点黡齐齿龙𡋗樤檭欘爖鈠鉁鋉鏉鐎𨶲墲仑庐𣜬溡熂煇爥鉾鋠鐪錝錥炼" +
+  "鍉鎙𨭖开魵澬爧爃誴鎈";
 const T2S = {};
-for (let i = 0; i < T2S_SRC.length; i++) T2S[T2S_SRC[i]] = T2S_DST[i];
+// 一对字可能分别占一、两个 UTF-16 单元。两侧都按码点读取。
+{
+  const dst = [...T2S_DST];
+  let i = 0;
+  for (const ch of T2S_SRC) T2S[ch] = dst[i++];
+}
 const fold = function (s) {
   if (!s) return s;
   let out = "";
-  for (const ch of s) out += T2S[ch] || ch;
+  // 索引、输入和人名深链共用此处。间隔号可省略，显示和链接回写保留原名。
+  for (const ch of s) {
+    if ("·•‧・･".includes(ch)) continue;
+    out += T2S[ch] || ch;
+  }
   return out;
 };
 /* IDS 削符形（_f*2）与折叠原形并建（2026-10-21 定谳「原串＋削符并检」）：
    粘全串/书原形中原串比对，搜部件/书削符形中削符比对 */
-for (const n of shown) {
+for (const n of nodes) {
   n._fname = fold(n.name);   n._fname2 = idsStrip(n._fname);
   n._fti = fold(n.ti);       n._fti2 = idsStrip(n._fti);
   n._fnh = fold(n.nh);       n._fnh2 = idsStrip(n._fnh);
@@ -2278,14 +2454,18 @@ for (const n of shown) {
   n._falias = (n.alias || []).map(fold);   /* @alias 别名：只入检索，名次并入名字级 */
   n._falias2 = n._falias.map(idsStrip);
 }
+// 《明史》卷 103、104 世表两王均作載壐，卷 119 列传均作載璽。
+// 排序也把壐、璽视为同字。保留鍾、鐘等不同字共用简字时的原字优先。
+const nameForRank = function (s) { return s.replace(/[壐璽]/g, "玺"); };
 const seekMatch = function (q) {
-  q = fold(q.trim());
+  const original = nameForRank(q.trim());
+  q = fold(original);
   if (!q) return [];
   const q2 = idsStrip(q);    /* 查询削符形（查询纯由描述符组成时为空，守而不比） */
   const eq = function (raw, str) { return raw === q || (!!q2 && str === q2); };
   const sub = function (raw, str) { return raw.includes(q) || (!!q2 && str.includes(q2)); };
   const scored = [];
-  for (const n of shown) {
+  for (const n of nodes) {
     const sc = (eq(n._fname, n._fname2) ||
                 n._falias.some(function (a, i) { return eq(a, n._falias2[i]); })) ? 0
              : (sub(n._fname, n._fname2) ||
@@ -2293,7 +2473,7 @@ const seekMatch = function (q) {
              : n._fti && sub(n._fti, n._fti2) ? 2
              : n._fnh && sub(n._fnh, n._fnh2) ? 3
              : n._fmo && sub(n._fmo, n._fmo2) ? 4 : -1;
-    if (sc >= 0) scored.push({ n: n, sc: sc });
+    if (sc >= 0) scored.push({ n: n, sc: sc === 0 && nameForRank(n.name) === original ? -1 : sc });
   }
   scored.sort(function (a, b) {   /* 名次＞级＞代数（2026-10-15 用户定谳）；再同保文档序（稳定排序） */
     return (a.sc - b.sc) || (a.n._lvl - b.n._lvl) || (a.n.depth - b.n.depth);
@@ -2306,7 +2486,7 @@ const seekMatch = function (q) {
    一十七年=1617），纯数字字（零〇亦认，简繁大写俱收）逐位拼接（壹陸壹柒年
    =1617，与即位栏显示同款、所见即可输）；前/公元前＝负轴（前221年=-221）。
    命中口径：年段有即位年 y 与在位数 n（单位年）者按闭区间 [y, y+n]
-   （交替代年前后两帝俱中）；n 欠或月/天精度者只中即位年当年；无即位年
+   （交替代年前后两帝俱中）。其余段（含「未逾年」）只中即位年当年，无即位年
    之段静默不中。复辟多段逐段独立折算，单年至多中一段（段不重叠），
    小笺第二行只显所中段起讫。结果按所中段起始年升序，同年按级（@throne
    键号）、同级按代数，再同保文档序。
@@ -2342,7 +2522,7 @@ const yearQuery = function (q) {                  /* 整串合「(公元前|前)
 };
 const yearSearch = function (Y) {
   const out = [];
-  for (const n of shown) {
+  for (const n of nodes) {
     if (!n.segs) continue;
     for (const s of n.segs) {
       if (s.y === null) continue;                 /* 无即位年：无从时间定位，静默不中 */
@@ -2356,11 +2536,32 @@ const yearSearch = function (Y) {
   });
   return out;
 };
+// 同一字辈的缺字姓名可以相同。优先用称号、母亲或已知祖先区分，
+// 如 #朱由□|新田王。只有这些信息都不足时，才附同名者在谱中的顺序。
+const missingNameLinks = new Map();
+for (const peers of byNameAll.values()) {
+  if (peers.length < 2 || !peers[0].name.endsWith("□")) continue;
+  const choices = peers.map(n => {
+    const labels = [n.ti, n.mo];
+    for (let p = n.parent; p && p.name; p = p.parent) {
+      if (!p.name.endsWith("□")) { labels.push(p.name); break; }
+    }
+    return labels.filter(Boolean);
+  });
+  peers.forEach((n, i) => {
+    const label = choices[i].find(s => choices.every((a, j) => i === j || !a.includes(s)));
+    n.link = n.name + "|" + (label || (i + 1));
+    missingNameLinks.set(n.link, n);
+  });
+}
+let linkedPerson = null;
 const setHash = function (n) {
-  history.replaceState(null, "", "#" + encodeURIComponent(n.name));
+  linkedPerson = n;
+  history.replaceState(null, "", "#" + encodeURIComponent(n.link || n.name));
 };
 let foundTimer = 0;
 const locate = function (n, behavior = "smooth") {
+  if (collapsed.delete(branchOf.get(n))) layoutTree();
   const el = els.get(n);
   el.scrollIntoView({ block: "center", inline: "center", behavior });
   el.classList.remove("found");
@@ -2368,13 +2569,12 @@ const locate = function (n, behavior = "smooth") {
   el.classList.add("found");
   clearTimeout(foundTimer);
   foundTimer = setTimeout(function () { el.classList.remove("found"); }, 2400);
-  if (hoverables.has(n)) { pinned = n; applyFocus(n); }   /* 君主：代钉传位层（含单人名单） */
+  pinned = hoverables.has(n) ? n : null;
+  applyFocus(pinned);
   fiefHover = n; syncFief();   /* 检索定位联动藩信息行（2026-10-22 定谳；名单外宗室亦同） */
   kSet(n, false);   /* 漫游制表位随定位移就：此后 Tab 入板即落其人，方向键续走（不移焦、不夺滚动） */
   setHash(n);
 };
-/* 深链回写：点任一节点即以其名入 hash（.hov 钉住监听另挂，同元素并存不悖） */
-for (const n of shown) els.get(n).addEventListener("click", function () { setHash(n); });
 
 const seek = document.createElement("div");
 seek.id = "seek";
@@ -2527,14 +2727,21 @@ if (yearHash) {
       sealBtn.setAttribute("aria-expanded", "true");
     }
   }
+} else if (missingNameLinks.has(hashRaw)) {
+  loadHit = missingNameLinks.get(hashRaw);
 } else if (hashRaw) {
   const hashFold = fold(hashRaw);
   const hashStrip = idsStrip(hashFold);   /* #人名 深链同「原串＋削符并检」口径 */
-  loadHit = seekMatch(hashRaw).filter(function (n) {
+  // 点选候选后写回的是谱中原名。重新打开该链接仍应到本人，即使同名者排在前面。
+  const candidates = seekMatch(hashRaw);
+  loadHit = candidates.find(n => n.name === hashRaw) || candidates.find(function (n) {
     return n._fname === hashFold || (!!hashStrip && n._fname2 === hashStrip) ||
            n._falias.includes(hashFold) || (!!hashStrip && n._falias2.includes(hashStrip));
-  })[0] || null;
+  }) || null;
 }
+// 深链在首排前决定需要展开的分支，避免先画收起态再重排。
+if (loadHit) collapsed.delete(branchOf.get(loadHit));
+layoutTree();
 if (loadHit) {
   locate(loadHit, "instant");
 } else {
