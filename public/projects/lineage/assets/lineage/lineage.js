@@ -17,7 +17,7 @@
  *     年号＝独立段「年號 正統 天順」（简繁均认、位置无关、一行至多一个），
  *     显示拼接于称号后为朱色次run——旧式称号后空格接写年号已废；
  *     位次（前缀＋第N位＋位次用字）与排行「皇長子」两栏自动生成、无需书写；
- *     即位年/在位年君主与藩王行书于行尾按段（复辟按段顺 |1435|14|1457|8），
+ *     年份/时长书于行尾，君主与藩王记即位年/在位年，奉祀、宗理记起年/任期，
  *     年与年数各自可单书不必成对（|1617 只即位年、|9月 只在位年）：
  *     行尾裸数逐字段归类——负数或 ≥100＝即位年（纪年皆三位以上、负号
  *     自明公元前），<100 裸数或缀 月/天 ＝在位年（无在位及百载者）；
@@ -43,8 +43,8 @@
  *   之组字：如「朱慈⿱艹𪸔」，⿱艹𪸔 合为一字（艹上𪸔下）。十二符全收
  *   （⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻＝左右/上下/三合/全围/半包/叠压），得嵌套；
  *   引擎运行时合成 SVG 字形显示（常字部件走站内字体链活字、两库俱缺部件
- *   复用 rare-ink 墨图），描述序列真文本透明留 DOM——可搜可复制。寻人/深链
- *   与 @throne/@alias/@gen-first 匹配均「原串＋削符」并检（削 IDS 符比对：
+ *   复用 rare-ink 墨图），描述序列真文本透明留 DOM——可搜可复制。寻人
+ *   姓名检索「原串＋削符」并检（削 IDS 符比对：
  *   粘全串、搜部件皆中；跳部件之别名如「朱慈𪸔」须自书 @alias 条）。
  *   输入框回显原串（描述符霞鹜子集承显实形，同罕字回显已知边界）；
  *   坏序列（描述符后组件不足）告警后按普通字降级
@@ -53,17 +53,13 @@
  *     @subtitle 卷端副题（可空）
  *     @juan     书口刻书题（默认 @title + 「卷一」）
  *     @leaf     书口叶码（默认「一」）
- *     @seal     右端题识下方印图径（省略即无；方印边长定值 100px、题识块下
- *               居中，恒坐题识文字实际底缘之下留距、不覆字）
+ *     @seal     右栏卷次下方印图径（省略即无，尺寸由 --title-seal-size 控制）
  *     @throne   君位传承有序名单（一行一名单、可多行，按书写序；带序号键
  *             @throneN＝检索排序 N 级——@throne 为 1 级（帝王）、@throne2
  *             为 2 级（藩王）、@throne3 为 3 级（郡王），越号照号认；同号
  *             多行＝同级按书写序；坏号告警后按 1 级视、不弃行；一人挂多
  *             名单取最小号，不属任何名单者（宗室）＝最大级＋1 垫底），
- *             条目＝名字|称号（与
- *             人物行严格匹配——称号＝称号栏首节或全串（多称号行如
- *             「趙惠王 安陽王」整串亦中，次节单写不中），重名赖称号甄别；
- *             裸名为旧式，歧义即告警跳过），
+ *             条目为本谱永久 ID，按传位顺序列出，复辟者照录。
  *             值可带「前缀[首位,后续]:」——前缀（如 明朝: / 晉國:）用作
  *             位次前缀，括号对＝该名单首条/后续条即位栏结词（如
  *             明朝[開國,即位]:、趙藩[受封,襲封]:；书繁照显，漏书
@@ -85,19 +81,16 @@
  * 连线仅父子血缘墨线（梳式正交），帝位传承不画线。
  * 本模块负责：墨洇滤镜 defs 注入、版框/书口/题识骨架搭建、
  * 字体逐字回落、竖排树布局、父子墨线、悬浮传位层、开卷主干居中。
- * @focus-skip=前缀,…  该前缀名单不入悬浮传位层（其成员悬停无反应）
- * @throne-link=前缀A>前缀B,…  跨名单传位边：A 名单末位→B 名单首位，
- *             入悬浮传位层与顺接边同权（前缀未匹配告警跳过；位次编序不受影响）
- * @alias=主名[|称号]>别名1,别名2  别名条（可多行）：别名只入检索不渲染——
- *             寻人即中（名次并入名字级：全同=0、子串=1）、#别名 深链亦定位
- *             （定位后地址栏回写主名）；候选小笺仍只显主名。
- *             匹配规则同 @throne：裸名须全树唯一，重名赖称号甄别，
- *             歧义或无人匹配经告警跳过
- * @gen-first=主名[|称号]  代数编号锚（2026-10-20 用户定谳）：该人所在辈＝
+ * @focus-skip=名单,…  该名单不入悬浮传位层
+ * @throne-link=名单A>名单B,…  A 名单末位→B 名单首位，位次编序不变。
+ *             以上名单可用唯一前缀，重名须写「前缀@首位永久ID」。
+ * @alias=永久ID>别名1,别名2  别名条（可多行）：别名只入检索不渲染——
+ *             寻人即中（名次并入名字级：全同=0、子串=1），定位后只回写永久 ID。
+ * @gen-first=永久ID  代数编号锚（2026-10-20 用户定谳）：该人所在辈＝
  *             第一代，其上诸辈不占代数（代标带整带留空白，候选小笺代数行
  *             同略）；无此行或匹配失败＝根为第一代（旧态，清/晋壳不受扰）。
- *             无人名或年份深链时以该人居中。匹配规则同 @alias，多行书之后行覆盖前行
- * @fief=藩名|首封人物名[|称号]|显示串  藩信息行（2026-10-22 用户定谳；藩
+ *             无人物 ID 或年份深链时以该人居中。匹配规则同 @alias，多行书之后行覆盖前行
+ * @fief=藩名|首封人物ID|显示串  藩信息行（2026-10-22 用户定谳；藩
  *             设计仅限明壳——数据驱动，无此行之路整条不建，清/晋/模板不扰）：
  *             版框内树上之一行（卷首行）常驻单行、左端对齐——悬浮/钉住/
  *             检索定位到该藩之人即显显示串，无藩信息则空行（行高恒占零跳动）。
@@ -106,9 +99,7 @@
  *             成员则止于其身不下传——藩入帝统藩身份终（2026-11-01 用户定谳，
  *             興藩→世宗例；后代之自有新藩锚深另行起头照显）；显示串照显径用不解析语义、
  *             内禁竖线，以藩名开头则藩名析出墨重首段；锚匹配同 @alias 规；
- *             藩名重复前行生效。粘顶 JS 兜底（纵滚在 body、main 仅横滚，
- *             sticky 纵轴被吞——引擎监听滚动切 fixed 钉顶、视观 1:1 寻人件
- *             同法），横轴 sticky left 照常；详「藩信息行」节
+ *             藩名重复前行生效。上栏固定，不随谱面滚动和缩放。
  * ============================================================ */
 "use strict";
 
@@ -160,19 +151,40 @@ function checkSyntheticBold() {
 }
 
 /* ---------- 墨洇滤镜 defs 注入（版框/鱼尾用；文字与连线不洇） ---------- */
+// 版线和回纹共用浓淡、飞白两层墨色。短笔画的纹理间距随之缩小。
+const inkTexture = (source, tone, grain) => `
+    <feTurbulence type="fractalNoise" baseFrequency="${tone}" numOctaves="2" seed="21" result="tone"/>
+    <feColorMatrix in="tone" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.8 0 0 0 0.62" result="mA"/>
+    <feTurbulence type="fractalNoise" baseFrequency="${grain}" numOctaves="2" seed="33" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.3 0 0 0 0.35" result="gA"/>
+    <feComposite in="mA" in2="gA" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="mask"/>
+    <feComposite in="${source}" in2="mask" operator="in"/>`;
 document.body.insertAdjacentHTML("afterbegin", `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- 沿各段笔势用平滑曲线控制起伏，保留回纹的折角和内隙。 -->
+    <g id="lineage-fret" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M44 7.5 C37 6.8 31 8.1 24 7.5 S13 7.9 7.5 7.5
+               C7 14 8.2 20 7.5 27 S7.9 38 7.5 44" stroke-width="1.35"/>
+      <path d="M44 12 C38 12.6 31 11.4 24 12 Q23.5 18 24 25 Q31 25.5 38 25
+               Q38.4 21 38 17 Q34 16.7 30 17 L30.1 21 L34 20.9
+               M12 44 C11.5 38 12.7 31 12 24 Q18 23.6 25 24 Q25.5 31 25 38
+               Q21 38.3 17 38 Q16.6 34 17 30 L21 30.1 L20.9 34" stroke-width="1.7"/>
+      <path d="M12 19 Q11.7 15.5 12 12 Q15.5 12.3 19 12 M16 20 Q18.3 18.2 20 16" stroke-width="1.45"/>
+      <path d="M30 34 Q32.3 32.3 34 30 Q35.7 32.2 38 34 Q35.7 35.8 34 38 Q32 35.6 30 34Z" stroke-width="1.25"/>
+    </g>
+  </defs>
   <!-- 墨线＝位移溢边 × 浓淡掩模 × 枯笔掩模：低频噪声调透明度成浓淡，
        高频噪声出飞白枯笔，均为透明度渐变模拟（国风水墨笔意） -->
   <filter id="ink-bleed" x="-8%" y="-8%" width="116%" height="116%">
     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="3" seed="7" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.005 0.007" numOctaves="2" seed="21" result="tone"/>
-    <feColorMatrix in="tone" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.8 0 0 0 0.62" result="mA"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="33" result="grain"/>
-    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.3 0 0 0 0.35" result="gA"/>
-    <feComposite in="mA" in2="gA" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="mask"/>
-    <feComposite in="disp" in2="mask" operator="in"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+    <!-- 只沿笔画方向消除位移的像素阶梯，保留两侧墨缘和后叠的浓淡、飞白。 -->
+    <feGaussianBlur in="disp" stdDeviation="6 0" result="stroke"/>
+    ${inkTexture("stroke", "0.005 0.007", "0.11")}
+  </filter>
+  <filter id="ink-fret" x="-10%" y="-10%" width="120%" height="120%">
+    ${inkTexture("SourceGraphic", "0.06 0.07", "0.29")}
   </filter>
   <filter id="ink-halo" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="11" result="n"/>
@@ -199,16 +211,12 @@ const GAP_X = px("--lineage-gap-x");           /* 列间距（通道机器已撤
 const PITCH = COL_W + GAP_X;                   /* 列步长＝一格 + 一间距 */
 const GAP_Y = px("--lineage-gap-y");
 const PAD_TOP = px("--lineage-off-y");
-const GEN_W = px("--lineage-gen-w");          /* 版框内左侧代标带 */
 const NAME_FS = px("--lineage-name-fs");
 const ANNO_FS = px("--lineage-anno-fs");
 const SIDE_GAP = px("--lineage-side-gap");
-/* 版框常量（与 .board-frame inset 一致） */
-const FR_T = 14, FR_R = 14, FR_B = 14, FR_L = 64;
-
 /* ---------- 逐字回落判定：主字库文悦古体仿宋2 是否真含某字 ----------
-   两级判定：①确定性清单 MAIN_MISSING（工具以 fontTools 实测源字库生成：
-   cmap 未登记 ∪ 登记但轮廓与 .notdef 逐字节同——源字库对缺字登记空框槽）
+   两级判定：①确定性清单 MAIN_MISSING（文悦未收、登记为空框或需改由霞鹜
+   区分字形的字，见 subset-fonts.mjs）
    命中即缺，已加载的 MAIN_COVERED 命中即有。②新字或主字库加载失败才走 canvas 探针
    （数据已改而工具未重跑之页）——源字库 cmap 对缺字也登记，「单字库 vs
    字库链」比对会误判为含字，故比空框指纹；cmap 全未登记的字（如 BMP 外）
@@ -226,17 +234,17 @@ const FALLBACK_PROBE_FONT = '64px "LXGW WenKai Fallback", "LXGW WenKai Mono", "L
 let notdefSig = null;
 
 /* ===== 工具生成区（tools/subset-fonts.mjs 维护，标记之间勿手改）=====
-   MAIN_MISSING＝采集字集中文悦子集实测缺字（cmap 未登记者 ∪ cmap 登记但
-   字形轮廓与 .notdef 逐字节同者）；mainHas 命中即判缺，确定性、跨引擎
+   MAIN_MISSING＝未编入文悦子集、须由其他字库或墨图显示的字符。
+   mainHas 命中即判缺，确定性、跨引擎
    一致。RARE_CHARS＝两库俱缺之扩展B/G罕字字表（纯字符集，判懒加载之用）；
    墨图本体已外置 assets/lineage/rare-ink.js（2026-10-15 分册，引擎本体
    自此不带约四百 KB base64）——数据块含罕字才注入，载毕补墨，详见下方
    「罕字墨图懒加载」节。 */
 /*==subset-tool:main-missing:start==*/
-const MAIN_MISSING = new Set("−≥□⿰⿱⿲〃〄々〆〒〓〘〙〚〛〜〝〞〟〠〡〢〣〤〥〦〧〨〩〪〭〮〯〫〬〰〱〲〳〴〵〶〷〸〹〺〻〼〽〾〿㘧㙂㙉㙊㙐㙞㙡㙥㙫㙺㙾㡑㢘㬙㭎㭏㭕㭤㭦㭶㭿㮧㮫㮮㮯㮵㯆㯠㰂㰋㰒㰕㰘㳁㳋㳎㳚㳛㳻㴋㴦㴫㴵㵂㵑㵩㵰㶄㶇㶏㶟㶠㶧㶮㶷㶼㷑㷒㷫㷬㷲㷷㸅㸋䂵䃕䄉䄔䓅䓎䖏䛲䜃䜣䞢䤡䤩䤪䤭䤷䥏䥝䥩䥰䥸䥺䥽䦃䦦䨟䮔䵺佰侎倛僰僵勲厡唫喿噐圪圳圿坅坋坒坔坖坮坺坻坾垆垌垍垐垕垗垙垝垬垶垸垹垾垿埅埈埌埔埘埙埛埝埢埥埨埩埫埯埻堀堁堄堈堉堋堛堢堣堩堭堺堼堾塈塎塐塒塙塛塣塤塨塼塽墇墋墌墐墒墠墡墣墤墥墦墧墫墭墰墱墲墷墽墿壂壃壄壆壉壐壚壛壡妞巃恊悊愨慭憖旼昐晀晥暐暚暦曕曣朐朾杊杋杙杚杫杬杶枍枎枔枞枟枬枱枻柀柃柊柌柎柣栃栐栭栮栶栺桄桍桪桱桸桻梀梈梠梮梸梿棅棆棌棎棓棡棪棷棿椇椈椐椔椤椫椮椲楀楃楅楌楎楑楒楙楤楧楩楪楬楱楺榉榐榑榗榘榰榳槆槏槚槠槢槤槮槾樀樅樈樉樌樒樔樘樢樤樬樳樻樿橏橒橓橔橚橞橦橪檈檊檍檑檖檗檙檟檡檥檭檽櫍櫏櫑櫧櫭櫸欆欏欓欘毣氵汌汥汧沄沋沘沶沺泔泘泩泭泴泶泸泿洀洅洐洔洚洟洢洤洦洹浈浤浰浱浵涞涠涪涻淍淐淓淔淕淠淥淰淲淴淶渌渑渫渮渲渳渶渻渼渿湁湉湌湒湞湡湢湩湳湷湸溆溑溒溙溡溰溸滏滮滰滵滽漈漎漖漜漝漨漴漵漶漽潀潍潏潚潩潪潵潾潿澋澏澐澓澠澢澩澬澯澲澻濍濰瀘瀣瀳瀴瀷瀺瀼灂灆灮灴炆炈炌炔炖炟炠炡炢炣炥炪炲炵烃烇烐烒烓烔烚烨烮烰烱烴烶烷烺烼烿焀焃焆焊焌焝焞焟焮焯焴焵煁煃煋煐煗煘煡煫煴煹熂熃熅熍熑熛熜熞熠熤熥熧熩熲熺熻熼熽熿燀燁燆燇燌燖燝燤燨燫燱燽爀爁爃爋爌爔爖爚爞爥爦爧獳玟珔珵珹琭琼瑆瑍瑝瑢瑸璂璔璘璸瓌皐瞌碒碽祄祎祹禌禐禑禕禛禜禟禵禶緂羙艹菬蓥蕹虮蟣衎訏訢訸詝詥誴諲謶譓譞賔賛郃釤釴釾鈏鈜鈝鈠鈦鈫鈮鈱鈵鉁鉃鉉鉐鉘鉣鉯鉷鉹鉻鉾銑銕銪鋃鋉鋋鋎鋐鋑鋖鋗鋙鋞鋠鋡鋥鋮鋷鋹鋺鋿錋錑錝錡錤錥錧錪鍈鍉鍑鍗鍠鍢鍱鍴鍺鎀鎋鎏鎕鎘鎙鎡鎣鎦鏉鏊鏋鏐鏓鏕鏛鏜鏳鏴鏵鏶鏸鏺鏼鐄鐅鐆鐇鐎鐔鐖鐪鐭鐯鐳鐻鑅鑇鑜钐钛铉铌铕铖铣铧铬铻锃锒锗锜锧锳锽镃镉镏镕镗镠镡镭镮颎颙馞駯騋魵鯈鰾鱓鱔鱬鳔鳝黡黶鼒＂＃＄％＆＇＊＋－０１２３４５６７８９＜＝＞＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ＾＿｀ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｝～𡉺𡊎𡊿𡋕𡋗𡋺𡌚𡌦𡍌𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡑭𡒊𡔇𡵰𡿂𢏅𢒊𢣴𣏌𣐕𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣗋𣘖𣚁𣚅𣛮𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤈪𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤌍𤎅𤎯𤎱𤎲𤏴𤐀𤐨𤑐𤑡𤬪𥄳𥫄𦓒𦰫𦼈𦽐𧣨𧯼𧴲𧽧𨗄𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬂𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱑𨱓𨱖𨶲𨼪𩀄𩆤𩒪𪒯𪤏𪨧𪲧𪲨𪳁𪷅𪸔𫍯𫍽𫓶𫓹𫔂𫔍𫞚𫟹𫭢𫮃𬃉𬃊𬉺𬊈𬊤𬋞𬣞𬤝𬫷𬬩𬬮𬭎𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰗤𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰟭𰦑𰪥𰯙𰷰𰼡𰼧𰼪𰼫𰼬𰼱𰼲𰽃𰽅𰽒𱮪");
+const MAIN_MISSING = new Set("−≥□⿰⿱⿲〃〄々〆〒〓〘〙〚〛〜〝〞〟〠〡〢〣〤〥〦〧〨〩〪〭〮〯〫〬〰〱〲〳〴〵〶〷〸〹〺〻〼〽〾〿㘧㙂㙉㙊㙐㙞㙡㙥㙫㙺㙾㡑㢘㬙㭎㭏㭕㭤㭦㭶㭿㮧㮫㮮㮯㮵㯆㯠㰂㰋㰒㰕㰘㳁㳋㳎㳚㳛㳻㴋㴦㴫㴵㵂㵑㵩㵰㶄㶇㶏㶟㶠㶧㶮㶷㶼㷑㷒㷫㷬㷲㷷㸅㸋䂵䃕䄉䄔䓅䓎䖏䛲䜃䜣䞢䤡䤩䤪䤭䤷䥏䥝䥩䥰䥸䥺䥽䦃䦦䨟䮔䵺佰侎倛僰僵勗勲厡唫喿噐圪圳圿坅坋坒坔坖坮坺坻坾垆垌垍垐垕垗垙垝垬垶垸垹垾垿埅埈埌埔埘埙埛埝埢埥埨埩埫埯埻堀堁堄堈堉堋堛堢堣堩堭堺堼堾塈塎塐塒塙塛塣塤塨塼塽墇墋墌墐墒墠墡墣墤墥墦墧墫墭墰墱墲墷墽墿壂壃壄壆壉壐壚壛壡壮妞尙巃彞彦恊恒恵悊愨愼慭憖旉旼昐晀晥晳暐暚暦曕曣朐朾杊杋杙杚杫杬杶枍枎枔枞枟枬枱枻柀柃柊柌柎柣栃栐栭栮栶栺桄桍桪桱桸桻梀梈梠梮梸梿棅棆棌棎棓棡棪棷棿椇椈椐椔椤椫椮椲楀楃楅楌楎楑楒楙楤楧楩楪楬楱楺榉榐榑榗榘榰榳槆槏槚槠槢槤槮槾樀樅樈樉樌樒樔樘樢樤樬樳樻樿橏橒橓橔橚橞橦橪檈檊檍檑檖檗檙檟檡檥檭檽櫍櫏櫑櫧櫭櫸欆欏欓欘毣氵汌汥汧沄沋沘沶沺泔泘泩泭泴泶泸泿洀洅洐洔洚洟洢洤洦洹浈浤浰浱浵涞涠涪涻淍淐淓淔淕淠淥淰淲淴淶渌渑渫渮渲渳渶渻渼渿湁湉湌湒湞湡湢湩湳湷湸溆溑溒溙溡溰溸滏滮滰滵滽漈漎漖漜漝漨漴漵漶漽潀潍潏潚潩潪潵潾潿澋澏澐澓澠澢澩澬澯澲澻濍濰瀘瀣瀳瀴瀷瀺瀼灂灆灮灴炆炈炌炔炖炟炠炡炢炣炥炪炲炵烃烇烐烒烓烔烚烨烮烰烱烴烶烷烺烼烿焀焃焆焊焌焝焞焟焮焯焴焵煁煃煋煐煗煘煡煫煴煹熂熃熅熍熑熛熜熞熠熤熥熧熩熲熺熻熼熽熿燀燁燆燇燌燖燝燤燨燫燱燽燿爀爁爃爋爌爔爖爚爞爥爦爧獳玟珔珵珹琭琼瑆瑍瑝瑢瑸璂璔璘璸瓌皐皙瞌碒碽祄祎祹禌禐禑禕禛禜禟禵禶竒緂羙胄艹荘菬蓥蕹虮蟣衎訏訢訸詝詥誴諲謶譓譞賔賛郃釤釴釾鈏鈜鈝鈠鈦鈫鈮鈱鈵鉁鉃鉉鉐鉘鉣鉯鉷鉹鉻鉾銑銕銪鋃鋉鋋鋎鋐鋑鋖鋗鋙鋞鋠鋡鋥鋮鋷鋹鋺鋿錋錑錝錡錤錥錧錪鍈鍉鍑鍗鍠鍢鍱鍴鍺鎀鎋鎏鎕鎘鎙鎡鎣鎦鏉鏊鏋鏐鏓鏕鏛鏜鏳鏴鏵鏶鏸鏺鏼鐄鐅鐆鐇鐎鐔鐖鐪鐭鐯鐳鐻鑅鑇鑜钐钛铉铌铕铖铣铧铬铻锃锒锗锜锧锳锽镃镉镏镕镗镠镡镭镮颎颙馞駯騋髙魵鯈鰾鱓鱔鱬鳔鳝黡黶鼒＂＃＄％＆＇＊＋－０１２３４５６７８９＜＝＞＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ＾＿｀ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｝～𡉺𡊎𡊿𡋕𡋗𡋺𡌚𡌦𡍌𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡑭𡒊𡔇𡵰𡿂𢏅𢒊𢣴𣏌𣐕𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣗋𣘖𣚁𣚅𣛮𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤈪𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤌍𤎅𤎯𤎱𤎲𤏴𤐀𤐨𤑐𤑡𤬪𥄳𥫄𦓒𦰫𦼈𦽐𧣨𧯼𧴲𧽧𨗄𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬂𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱑𨱓𨱖𨶲𨼪𩀄𩆤𩒪𪒯𪤏𪨧𪲧𪲨𪳁𪷅𪸔𫍯𫍽𫓶𫓹𫔂𫔍𫞚𫟹𫭢𫮃𬃉𬃊𬉺𬊈𬊤𬋞𬣞𬤝𬫷𬬩𬬮𬭎𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰗤𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰟭𰦑𰪥𰯙𰷰𰼡𰼧𰼪𰼫𰼬𰼱𰼲𰽃𰽅𰽒𱮪");
 /*==subset-tool:main-missing:end==*/
 /*==subset-tool:main-covered:start==*/
-const MAIN_COVERED = new Set(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×—…　、。〇〈〉《》「」『』【】〔〕〖〗一丁七万三上下不与世丘东两严个中丰临丹为主丽久义之乌乐九乡书乳乾二于云五亡交亥亦亨京亭亲亶人什仁仅仇今介仍仑仓仕仟代令以仪仲价任份仿企伊伍休会传伦伯伸位住佐佑佔何余作佟佳佶侁來例侍侖供依侧侨侯俊保俞信俩修俱倉個候倪倫倬值偉偕停健偪側傀傅傑傳僅僑僖儀億儒儼儿允元充兆先光克兒兕兖兗內全兩八公六兰共关兴其典兼冀内冈再写军农冠冯冲决况净准减凝凤凱出击凿刁分刘刚初別利别到刻前剛副劉功加努励劻勉勋勒動勗務勛勝勤勳勵勿包化北匡区區十千升午华卓单南博占卢卫印即卷历厉厚原厥厲县叁參友双反发叔取受叙叢古句只可台右叶号司各合吉同名后向吕君启吳吴吾呂周命和咎咸哀哈哥哲唐唤商啓啟善喚喜單嗣嘉器嚴四因固国图圉國圖圣在圭场圻址均坊块坚坛坞坤坦坪坰垄型垠垢垣垧垲城埏域埭埴埵執培基堂堅堆堙堠堡堤堦堪堯堰場堵塊塍塏塔塗塘塞塢填塵塾墀境墉墝增墟墨墩墺壇壎壑壔壕壜壟壤士壮壹壽复夏夔多大天太夫夭夷奇奉奎奕奚奠奭女好如妃始姐姑姓姚姜姞姬威娜婉婴嫔嫡嬪嬰嬴子孔字存孙孚孜孝孟季孫學宁宇守安宋完宏宗宙定宛宜宝审宣室宪宫宮宸容宽宾寅密富寖寘察實寧審寫寬寵寶对寻寿封射将將尉尊尋對小少尔尘尚尤尧就尹层居展層履屯山岐岗岡岫岭岳岷峡峯峰峻峽崇崑崔崗崙崧嵇嶺嶽川州左巨巩已巴市布师希帝帥带師帶常干平年幹幼幽广庄庆序庐库应店庚府废度庫庶康庸廉廓廢廣廬延廷建开弃式引弘张弥張弼彌归当录彞彪彬彭彰後徐徒得從復循徵德徽心必忌志忠忻怀思怡性恂恆恒恢恩恪恬恭恵恺悅悌悫悬悯悼惇惟惠愉愍意愛感愷愼愿慈慎慕慥慧慶憫憲應懋懌懷懸懽懿戈戎成或戚戴戾手才扎扬扶承抚抡拉拜拱拾持挂按振捌换据捷掄授排掛接揚換搢撝撫擊操擎據擴支收改效敏敘敞敦敬数整敷數文斌斐断斯新方於施旌族无日旧早旭时旺旻昀昂昆昌明易昞映春昭昱昼显時晉晋晖晝晟景晳暉暖暢暨曄曆曦曲書曹曼曾替會月有服朗望朝期木未末本札朱朴机朽权杉李杏材杜杞来杨杭杯杰東杲松板极构枋林枘果枝枢枣枥枨枳枵架枸柄柏某柒染柔柘柙柜柞查柯柱柳柽栀标栈栉栋栏树校栩栲根栻格栾桂桃桎桐桓桢档桥桦桧桴梁梅梓梔梗梧梱检棄棍棖棗棟棣棧棨棱椀椅植椟椿楊楔楖楗楚楝楠楣楨楫楮極楶楷楸楹概榆榇榔榕榛榦榨榮榴構槟槻槿樂樊標樞樟模横樸樹樺樽橋橘橙機橺檀檄檉檔檜檝檠檢檯檳櫃櫛櫝櫪櫬欄權欒次欢欣欽止正此武歷歸死殇殤段殷毅母每毓毕毖毗毛氏民水永求汉汛汝江汤汪汭汰汲汴汶決汾沁沂沃沅沈沍沒沔沖沙沛沟没沣沥沧沩沪河治沽況泉泌泓法泗泙泛泠波泥注泫泰泳泻泽泾洁洌洎洛洞津洧洪洲洵洸洽派流浍济浏浑浙浚浣浦浩浮海涂涇涌涘涛涟润涵淀淄淅淇淋淑淖淦淨淮淯深淳淵混添清渊渍渖渚減渡渣渤渥温渭渰游渾湄湍湑湖湘湜湧湯溈源準溝溢溥溪溫溯溱溶滃滄滋滎滕滚滨滬演漕漢漣漦漬漳潁潔潘潙潛潜潞潟潢潤潭潮潼澂澄澈澍澜澣澤澧澮澱激濂濟濠濡濤濬濯濱瀉瀋瀏瀚瀛瀝瀾灃灌火灰灵灿炅炎炜炤炫炬炯炱炳点為炼炽烁烈烊烏烙烛烜烝烟焕焜無焦焭然煇煉煊煌煒煖煙煜煥煦照煽熄熇熙熹熾燃燉燔燕燠燦燧燭燮燿爍爝爟爰爱爲父爾版牛特狐独献猷獨獲獻玄玉王玖玛环现玺珂珍珠理琉琏琚琛琨琪琮琰琳瑚瑛瑞瑩瑪璇璉璋璐璜璟璣璧環璽璿瓊瓜瓯甄甌生用田由申画留畢略畫當疇疾登發百皆皇皋皙盈益监盛盟監盧盱直相盾省看眙真眷睚睢睦睿瞻瞿知矩石硕碩確磐示礼礽社祀祁祉祐祕祖祚祜神祥祯祺祿禄禅禋禎福禔禝禧禨禩禪禮禹秀秉秘秦秩称移程稜稱稽穀穆積穎空窦竇立竒竖章端笔符第筆等筠简箴節範篤篪簡籍类粗系紀約納純素索紫紱紳紹組絡統綏經綬維綱綴綽綿緒線緡緯縉縝縣縮總績繁繆繼續纪纬纯纲纳纵线绂组绍络统绥继绪续绵绶缀缗缩缪缺罗罪置羅美義羹翁翊習翔翟翰翼耀老考者耳耿聊聖聞聪聰聿肃肅肆肇肯胄胙胜胡胤能腊膺臀臊臘臨自至致臺臼舆與興舉舊舍舒舞良色节芝花芳苏苗若英茂范茆荆荊荒荘荡荣荥莅莊莱获莹莽華萊萋萤萧萬葉著葛董蒋蒙蒞蓟蔚蔡蔣蕃蕩蕭蕲薊薛薦藝藩蘄蘇蘊蘭虎虔處虚虛虞號虱蜀蝨融螢血行衍術衔衛衡衢表衮衷袁袞袭裏裔裕裸褒褚襄襲西要覃見規視親覲覺觀见观视觉計訓記訪許詢詭詮認誠誨誼談請諏諟諧諫諮諴諸謀謂謐謙謝謨謹識譜議譽讓计认让记许诚诡诸谈谊谋谢谦谨谷谿豎豐豪豫貝貞負貢貳貴費貽賀賁資賈賓賕賞賢賦質賴賽贐贝贞负贤质贰贵费贺贾赆赇赖赛赤赫赵起超越趙路跳躋車軍軼載輔輝輩輯輿轉车转轮轴载辅辈辉辟辰農辽达过进连迪述迴追适选逊逐通速造逢連進逵逾遂遇遊運過道達遜遠適遵選遼邃還邑邓邠那邦邱邵邹郁郄郑郕郜郡郢郤郧部郭郯都郾鄂鄉鄒鄖鄢鄧鄭鄱酒醇采释釋里重野金釗釘針鈁鈉鈐鈔鈕鈞鈴鈺鉅鉗鉞鉦鉴銅銓銖銘銜銮銲銳鋆鋌鋏錄錙錚錠錢錫錬錯鍊鍍鍔鍛鍰鍲鍵鍼鍾鎈鎔鎧鎬鎮鎰鏃鏘鏞鏟鏡鏢鏤鐘鐵鐶鐸鑄鑊鑌鑑鑕鑛鑠鑣鑲鑾鑿针钉钊钜钞钟钠钤钦钧钫钮钰钱钲钳钺铁铃铄铎铗铜铠铢铤铨铭铮铲铸锐错锡锭键锱锵锷锺锻锾镀镂镇镐镒镔镖镛镜镞镬镳镶長长門開閔閩閬閻闊關闡闢门闵闻闽阅阆阎阜阮阳阴阿陆陈降陕陝陞除陰陳陵陶陸陽隆隐隗隱隲雄雅雍雒雙雞雲零需霍霖霽靈青靖静靜非靳鞏韋韓韜韦韩韬音韶頃項順須頌頎頒頤題額顏顒顓類顥顧顯顷项顺须顾颀颍颐题颜额養餘館饒饶馀馆馬馮駐驕驩驪马驻骄骊體高魏魯鮑鲁鲍鳳鸡鹹麒麗麟黃黄黎黑點黼鼎鼐鼓齊齐齒齡齿龍龙！（），．／：；？［＼］｜");
+const MAIN_COVERED = new Set(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×—…　、。〇〈〉《》「」『』【】〔〕〖〗一丁七万三上下不与世丘东两严个中丰临丹为主丽久义之乌乐九乡书乳乾二于云五亡交亥亦亨京亭亮亲亶人什仁仅仇今介仍仑仓仕仟代令以仪仲价任份仿企伊伍休会传伦伯伸位住佐佑佔何余作佟佳佶侁來例侍侖供依侧侨侯俊保俞信俩修俱倉個倪倫倬偉偕停健偪側傀傅傑傳僅僑僖儀億儒儼儿允元充兆先光克兒兕兖兗內全兩八公六兰共关兴其典兼冀内冈再写军农冠冯冲决况净准减凝凤凱出击凿刁分刘刚初別利别到刻則前剛副劉功加努励劻勉勋勒動務勛勝勤勳勵勿包化北匡区區十千升午华卓協单南博占卢卫印即卷历厉厚原厥厲县叁參友双发叔取受叙叢古句另只可台右叶号司各合吉同名后向吕君启吳吴吾呂周命和咎咸哀哈哥哲唐唤商啓啟善喚喜單嗣嘉器嚴四回因固国图圉國圖圣在圭场圻址均坊块坚坛坞坤坦坪坰垄型垠垢垣垧垲城埏域埭埴埵執培基堂堅堆堙堠堡堤堦堪堯堰場堵塊塍塏塔塗塘塞塢填塵塾墀境墉墝增墟墨墩墺壇壎壑壔壕壜壟壤士壯壹壽复夏夔多大天太夫夭夷奇奉奎奕奚奠奭女好如妃始姐姑姓姚姜姞姬威娜婉婴嫔嫡嬪嬰嬴子孔字存孙孚孜孝孟季孫學宁宇守安宋完宏宗宙定宛宜宝审宣室宪宫宮宸容宾寅密富寖寘察實寧審寫寬寵寶对寻寿封射将將尉尊尋對小少尔尘尚尤尧就尹层居展層履屯山岐岗岡岫岭岳岷峡峯峰峻峽崇崑崔崗崙崧嵇嶺嶽川州左巨巩已巴市布师希帝帥带師帶常干平年幹幼幽广庄庆序庐库应店庚府废度庫庶康庸廉廓廢廣廬延廷建开弃式弘张弥張弼彌归当录彝形彥彪彬彭彰後徐徒得從復循徵德徽心必忌志忠忻怀思怡性恂恆恢恩恪恬恭恺悅悌悫悬悯悼惇惟惠愉愍意愛感愷愿慈慎慕慥慧慶憫憲應懋懌懷懸懽懿戈戎成或戚戴戾手才扎扬扶承抚抡拉拜拱拾持挂按振捌换据捷掄授排掛接揚換搢撝撫擊操據擴支收改效敏敘敞敦敬数整敷數文斌斐斯新方於施旌族无日旧早旭时旺旻昀昂昆昌明易昞映春昭昱昼显時晉晋晖晝晟景暉暖暢暨曄曆曦曲書曹曼曾替會月有服朗望朝期木未末本札朱朴机朽权杉李杏材杜杞来杨杭杯杰東杲松极构枋林枘果枝枢枣枥枨枳枵架枸柄柏某柒染柔柘柙柜柞查柯柱柳柽栀标栈栉栋栏树校栩栲根栻格栾桂桃桎桐桓桢档桥桦桧桴梁梅梓梔梗梧梱检棄棍棖棗棟棣棧棨棱椀椅植椟椿楊楔楖楗楚楝楠楣楨楫楮極楶楷楸楹概榆榇榔榕榛榦榨榮榴構槟槻槿樂樊標樞樟模横樸樹樺樽橋橘橙機橺檀檄檉檔檜檝檠檢檯檳櫃櫛櫝櫪櫬欄權欒次欢欣欽止正此武歷歸死殇殤段殷毅母每毓毕毖毗毘毛氏民水永求汉汛汝江汤汪汭汰汲汴汶決汾沁沂沃沅沈沍沒沔沖沙沛沟没沣沥沧沩沪河治沽況泉泌泓法泗泙泛泠波泥注泫泰泳泻泽泾洁洌洎洛洞津洧洪洲洵洸洽派流浍济浏浑浙浚浣浦浩浮海涂涇涌涘涛涟润涵淀淄淅淇淋淑淖淦淨淮淯深淳淵混添清渊渍渖渚減渡渣渤渥温渭渰游渾湄湍湑湖湘湜湧湯溈源準溝溢溥溪溫溯溱溶滃滄滋滎滕滚滨滬演漕漢漣漦漬漳潁潔潘潙潛潜潞潟潢潤潭潮潼澂澄澈澍澜澣澤澧澮澱激濂濟濠濡濤濬濯濱瀉瀋瀏瀚瀛瀝瀾灃灌火灰灵灿炅炎炜炤炫炬炯炱炳点為炼炽烁烈烊烏烙烛烜烝烟焕焜無焦焭然煇煉煊煌煒煖煙煜煥煦照煽熄熇熙熹熾燃燉燔燕燠燦燧燭燮爍爝爟爰爱爲父爾版牛特狐独献猷獨獲獻玄玉王玖玛环现玺珂珍珠理琉琏琚琛琨琪琮琰琳瑚瑛瑞瑩瑪璇璉璋璐璜璟璣璧環璽璿瓊瓜瓯甄甌生用田由申画留畢略畫異當疇疑疾登發百皆皇皋盈益监盛盟監盧盱直相盾省看眙真眷睚睢睦睿瞻瞿知矩石硕碩確磐示礼礽社祀祁祉祐祕祖祚祜神祥祯祺祿禄禅禋禎福禔禝禧禨禩禪禮禹秀秉秘秦秩称移程稜稱稽穀穆積穎空窦竇立竖章端笔符第筆筠简箴節範篤篪簡籍类粗系紀約納純素索紫紱紳紹組絡統綏經綬維綱綴綽綿緒線緡緯縉縝縣縮總績繁繆繼續纪纬纯纲纳纵线绂组绍络统绥继绪续绵绶缀缗缩缪缺罗罪置羅美義羹翁翊習翔翟翰翼耀老考者耳耿聊聖聞聪聰聿肃肅肆肇肯胙胜胡胤能腊膺臀臊臘臨自至致臺臼舆與興舉舊舍舒舞良色节芝花芳苏苗若英茂范茆荆荊荒荡荣荥莅莊莱获莹莽華萊萋萤萧萬葉著葛董蒋蒙蒞蓟蔚蔡蔣蕃蕩蕭蕲薊薛薦藏藝藩蘄蘇蘊蘭虎虔處虚虛虞號虱蜀蝨融螢血行衍術衔衛衡衢表衮衷袁袞袭裏裔裕裸褒褚襄襲西要覃見規視親覲覺觀见观视觉言計訓記訪許詢詭詮認誠誨誼談請諏諟諧諫諮諴諸謀謂謐謙謝謨謹識譜議譽讓计认让记许诚诡诸谈谊谋谢谦谨谷谿豎豐豪豫貝貞負貢貳貴費貽賀賁資賈賓賕賞賢賦質賴賽贊贐贝贞负贤质贰贵费贺贾赆赇赖赛赤赫赵起超越趙路跳躋車軍軼載輔輝輩輯輿轉车转轮轴载辅辈辉辟辰農辽达过进连迪述迴适选逊通速造逢連進逵逾遂遇遊運過道達遜遠適遵選遼邃還邑邓邠那邦邱邵邹郁郄郑郕郜郡郢郤郧部郭郯都郾鄂鄉鄒鄖鄢鄧鄭鄱酒醇采释釋里重野金釗釘針鈁鈉鈐鈔鈕鈞鈴鈺鉅鉗鉞鉦鉴銅銓銖銘銜銮銲銳鋆鋌鋏錄錙錚錠錢錫錬錯鍊鍍鍔鍛鍰鍲鍵鍼鍾鎈鎔鎧鎬鎮鎰鏃鏘鏞鏟鏡鏢鏤鐘鐵鐶鐸鑄鑊鑌鑑鑕鑛鑠鑣鑲鑾鑿针钉钊钜钞钟钠钤钦钧钫钮钰钱钲钳钺铁铃铄铎铗铜铠铢铤铨铭铮铲铸锐错锡锭键锱锵锷锺锻锾镀镂镇镐镒镔镖镛镜镞镬镳镶長长門開閔閩閬閻闊關闡闢门闵闻闽阅阆阎阜阮阳阴阿陆陈降陕陝陞除陰陳陵陶陸陽隆隐隗隱隲雄雅雍雒雙雞雲零需霍霖霽靈青靖静靜非靳鞏韋韓韜韦韩韬音韶頃項順須頌頎頒頤題額顏顒顓類顥顧顯顷项顺须顾颀颍颐题颜额養餘館饒饶馀馆馬馮駐騭驕驩驪马驻骄骊體高魏魯鮑鲁鲍鳳鸡鹹麒麗麟黃黄黎黑點黼鼎鼐鼓齊齐齒齡齿龍龙！（），．／：；？［＼］｜");
 /*==subset-tool:main-covered:end==*/
 /*==subset-tool:rare-chars:start==*/
 const RARE_CHARS = new Set("〚〛〪〭〮〯〫〬〱〲𡉺𡊎𡊿𡋕𡋗𡋺𡌚𡌦𡍨𡎻𡏦𡐤𡐾𡑆𡑡𡑭𡒊𡔇𡵰𡿂𢏅𢒊𢣴𣐙𣐬𣑁𣑚𣒞𣒻𣕃𣘖𣚁𣚅𣜬𣟐𣡵𣫑𣲶𣲸𣴅𣴖𣵡𣵧𣵷𣵽𣶏𣶗𣸅𣹟𣹩𣹲𣽡𣽤𣿈𣿖𤀰𤂾𤆃𤆝𤇅𤇥𤇻𤈑𤈪𤉷𤉹𤊟𤊹𤊻𤋗𤋜𤋦𤌁𤌄𤎅𤎯𤎱𤎲𤏴𤐀𤐨𤑐𤑡𤬪𥄳𥫄𦓒𦰫𦼈𦽐𧣨𧯼𧴲𧽧𨗄𨥂𨥌𨦯𨧆𨧒𨧨𨧴𨨣𨨫𨨰𨩯𨩱𨫼𨬂𨬐𨭖𨮅𨯵𨰎𨰜𨰝𨱖𨶲𨼪𩀄𩆤𩒪𪒯𪤏𪲧𪲨𪳁𪷅𪸔𬃉𬉺𬋞𬫷𭏬𭫪𭳬𭵬𭵵𮢅𰉠𰉬𰉸𰉾𰊊𰊖𰊠𰊯𰋁𰋅𰍠𰗤𰘌𰘱𰛭𰜍𰜰𰜴𰝎𰝙𰝠𰝢𰝿𰞓𰞬𰞾𰟎𰟖𰟙𰟭𰦑𰪥𰯙𰷰𰼡𰼧𰼪𰼫𰼬𰼱𰼲𰽃𰽅𰽒𱮪");
@@ -489,7 +497,7 @@ function idsParse(text) {
   }
   return units;
 }
-/* 削 IDS 描述符：检索（寻人/深链）与 @设置名单匹配之「削符并检」规范化，
+/* 削 IDS 描述符：寻人与 @设置名单匹配之「削符并检」规范化，
    原串比对并行不废（跳部件之别名不在口径内，须自书 @alias） */
 const idsStrip = function (s) { return s ? s.replace(IDS_ALL, "") : s; };
 
@@ -722,7 +730,7 @@ const hanDigits = function (y) {
   return String(y).split("").map(function (c) { return HAN_DIG[+c]; }).join("");
 };
 /* ---------- 解析数据块（v5：名字|称号|母亲；年号＝独立段「年號 …」；
-   君主/藩王行尾按段追加即位年/在位年，年与年数各自可单书） ----------
+   行尾按段追加起年/时长，年与年数各自可单书） ----------
    称号栏＝纯称号（多称号空格接写；通体朱书，次run仅语义分槽）；
    年号移独立段「年號 X [Y]」（简繁均认、位置无关、一行至多一个），
    渲染拼接于称号后为朱色次run（不另占栏）——旧式称号后空格接写已废；
@@ -732,8 +740,9 @@ const hanDigits = function (y) {
    位置无关的独立段共四种：年號、序齒N（排行栏接排齿序）、死于非命
    （名栏末字下缀一点朱）与 無嗣（排行栏末缀「無嗣」，显示统一繁体）
    ——均简繁并认、均不占栏位；@alias 别名条只入检索不渲染 */
+const { fields, reference, build, pad, groupIndex } = window.PersonCodes;
 function parseData(text) {
-  const meta = { title: "", subtitle: "", juan: "", leaf: "", seal: "", thrones: [], aliases: [], genFirst: "", fiefs: [] };
+  const meta = { title: "", subtitle: "", juan: "", leaf: "", seal: "", thrones: [], aliases: [], genFirst: "", fiefs: [], branchNav: [] };
   const root = { name: "", ti: "", nh: "", mo: "", children: [] };
   const stack = [{ node: root, level: -1 }];
   for (const raw of text.split(/\r?\n/)) {
@@ -741,11 +750,14 @@ function parseData(text) {
     const t = line.trim();
     if (!t || t.startsWith("#")) continue;
     if (t.startsWith("@")) {
-      const m = t.match(/^@(title|subtitle|juan|leaf|seal|rank-word|prince-prefix|focus-skip|watermark|watermark-art|throne-link|throne[^=]*|alias|gen-first|fief)=(.*)$/);
+      const m = t.match(/^@(title|subtitle|juan|leaf|seal|rank-word|prince-prefix|focus-skip|watermark|watermark-art|throne-link|throne[^=]*|alias|gen-first|fief|branch-nav|branch-note)=(.*)$/);
       if (m) {
         if (m[1] === "alias") meta.aliases.push(m[2].trim());   /* 别名条可多行，按书写序 */
         else if (m[1] === "gen-first") meta.genFirst = m[2].trim();   /* 代数锚，多行后覆前 */
         else if (m[1] === "fief") meta.fiefs.push(m[2].trim());   /* 藩信息行，一藩一行、按书写序 */
+        else if (m[1] === "branch-nav") meta.branchNav.push(m[2].trim());
+        else if (m[1] === "throne-link" || m[1] === "focus-skip")
+          meta[m[1]] = [meta[m[1]], m[2].trim()].filter(Boolean).join(",");
         else if (m[1] !== "throne-link" && m[1].startsWith("throne")) {
           /* @throneN 键号＝检索排序级（2026-10-15 用户定谳）：@throne＝1级
              （帝王）、@throne2＝2级（藩王）、@throne3＝3级（郡王），越号照
@@ -767,7 +779,8 @@ function parseData(text) {
        收行尾、年段之后亦合法），摘于字段定位与年段归类之前——不占栏位、
        不误触年段告警 */
     let xc = 0, fym = false, ws = false, nh = "";
-    const parts = t.split("|").filter(function (s) {
+    const row = fields(t, msg => console.warn("[lineage]", msg));
+    const parts = row.parts.filter(function (s) {
       const x = s.trim();
       if (/^死[于於]非命$/.test(x)) {   /* 非自然死亡标记：名栏末字下缀一点朱 */
         if (fym) console.warn("[lineage] 死于非命段一行只取其一，多余已弃：", t);
@@ -830,6 +843,7 @@ function parseData(text) {
       else console.warn("[lineage] 一段只能填写一次在位时长或标记，已弃：" + s, t);
     }
     const node = {
+      personId: row.personId, ordinalStatus: row.ordinalStatus,
       name: parts[0].trim(),
       ti: (parts[1] || "").trim().replace(/\s+/g, " "),   /* 称号（纯称号，多称号空格接写；首节墨黑、余节朱run） */
       nh: nh,                                   /* 年号（独立段「年號 …」手书，可空；渲染拼接于称号后朱run） */
@@ -845,28 +859,24 @@ function parseData(text) {
     stack[stack.length - 1].node.children.push(node);
     stack.push({ node, level });
   }
-  /* @alias=主名[|称号]>别名1,别名2（可多行）：别名只入检索（寻人/深链），
-     不渲染。匹配规则同 @throne——带称号按 name+ti 甄别，裸名须全树唯一；
-     歧义或无人匹配经告警后跳过。附着于展树之后、返回之前 */
+  const nodes = [];
+  const head = root.children[0] || null;
+  if (head) collect(head, 0, nodes);
+  const people = build(nodes, idsStrip, (n, msg) => console.warn("[lineage]", n.name, msg));
   if (meta.aliases.length) {
-    const all = [];
-    (function walk(nd) { all.push(nd); nd.children.forEach(walk); })(root.children[0] || { children: [] });
     meta.aliases.forEach(function (entry) {
       const gt = entry.split(/[>>]/);
-      if (gt.length < 2) { console.warn("[lineage] @alias 条目须含「>」（主名>别名,…），已跳过：", entry); return; }
+      if (gt.length < 2) { console.warn("[lineage] @alias 条目须含「>」（永久ID>别名,…），已跳过：", entry); return; }
       const names = gt.slice(1).join(">").split(/[,,]/).map(function (s) { return s.trim(); }).filter(Boolean);
-      const key = gt[0].split("|").map(function (s) { return s.trim(); });
-      if (!key[0] || !names.length) { console.warn("[lineage] @alias 主名或别名为空，已跳过：", entry); return; }
-      const hits = all.filter(function (n) {   /* IDS 削符并认（原串同形自然亦中） */
-        return idsStrip(n.name) === idsStrip(key[0]) &&
-               (key.length < 2 || !key[1] || idsStrip(n.ti) === idsStrip(key[1]));
-      });
-      if (!hits.length) { console.warn("[lineage] @alias 主名无人匹配，已跳过：", entry); return; }
-      if (hits.length > 1 && key.length < 2) { console.warn("[lineage] @alias 裸名重名歧义（须带|称号甄别），已跳过：", entry); return; }
+      const ref = reference(gt[0]);
+      if ((!ref.name && !ref.id) || !names.length) { console.warn("[lineage] @alias 缺少人物或别名", entry); return; }
+      const hits = people.matches(ref);
+      if (!hits.length) { console.warn("[lineage] @alias 人物未匹配，已跳过：", entry); return; }
+      if (hits.length > 1) { console.warn("[lineage] @alias 裸名重名歧义（须带|称号甄别），已跳过：", entry); return; }
       hits.forEach(function (n) { n.alias = (n.alias || []).concat(names); });
     });
   }
-  return { meta, root: root.children[0] || null };
+  return { meta, root: head, nodes, people };
 }
 
 /* ---------- 遍历 ---------- */
@@ -879,7 +889,8 @@ function collect(node, depth, list) {
 
 /* ---------- 填充骨架（壳页面已带：版框/书口/题识/连线层 markup） ---------- */
 const parsed = parseData(dataText);
-const meta = parsed.meta, root = parsed.root;
+const { meta, root, nodes, people } = parsed;
+const byNameAll = people.byName;
 const [mainFont] = await fontReady;
 const mainLoaded = mainFont?.status === "fulfilled" && mainFont.value.length > 0;
 checkSyntheticBold();
@@ -888,18 +899,10 @@ document.body.classList.add("paper-ready");
 if (root) {
   for (const ch of dataText) if (RARE_CHARS.has(ch)) { loadRareInk(); break; }
 }
-// 祖训中有字库未收的扩展区字。只给涉及的段落补字形，保留可复制的原文。
-for (const p of document.querySelectorAll("#zuxun-panel .zux-sec p")) {
-  const text = p.textContent;
-  if ([...text].some(ch => RARE_CHARS.has(ch))) {
-    loadRareInk();
-    setWrapped(p, text, false);
-  }
-}
 
 const main  = document.getElementById("main-content");
 const board = document.getElementById("board");
-main.setAttribute("aria-label", (meta.title || "帝王世系") + "世系图（可横向滚动）");
+main.setAttribute("aria-label", (meta.title || "帝王世系") + "世系图（可横向和纵向滚动）");
 
 /* 书口：刻书题与叶码取自数据块设置，缺省用大题拼「卷一」 */
 const bts = board.querySelectorAll(".bankou .bt");
@@ -974,14 +977,61 @@ if (meta.watermark) {
     meta["watermark-art"] + '" alt=""></div>');
 }
 
-/* 题识条内字盒内缩（供结构保护推导右侧净距） */
-heading.style.width = COL_W + "px";
-let hInsR = Infinity;
-for (const c of heading.children) {
-  if (c.style.display === "none") continue;
-  hInsR = Math.min(hInsR, COL_W - (c.offsetLeft + c.offsetWidth));
+// 四边独立于画板缩放。只让 main 滚动，人物和连线继续使用同一套坐标。
+function framePart(side) {
+  const el = document.createElement("div");
+  el.id = "lineage-" + side;
+  document.body.appendChild(el);
+  return el;
 }
-if (!isFinite(hInsR)) hInsR = 0;
+const topBar = framePart("top");
+const leftBar = framePart("left");
+const rightBar = framePart("right");
+const bottomBar = framePart("bottom");
+const frame = board.querySelector(".board-frame");
+for (const side of ["top", "bottom", "left", "right"]) {
+  const rule = document.createElement("div");
+  rule.className = "frame-rule rule-" + side;
+  frame.append(rule);
+}
+for (const corner of ["tl", "tr", "bl", "br"]) {
+  frame.insertAdjacentHTML("beforeend",
+    '<svg class="frame-corner corner-' + corner + '" viewBox="0 0 44 44" focusable="false">' +
+    '<use href="#lineage-fret"/></svg>');
+}
+document.body.append(frame);
+
+const titleStack = document.createElement("div");
+titleStack.id = "title-stack";
+titleStack.append(heading, board.querySelector(".bankou"));
+if (meta.seal) {
+  const seal = document.createElement("img");
+  seal.className = "seal";
+  seal.fetchPriority = "low";
+  seal.decoding = "async";
+  seal.alt = "";
+  seal.src = meta.seal;
+  titleStack.append(seal);
+}
+const zuxun = document.getElementById("zuxun-seal");
+if (zuxun) titleStack.append(zuxun);
+rightBar.append(titleStack);
+// 先按实际题字及印章高度试排上下两列。短屏先将副题放回左侧，仍放不下才缩小。
+function fitTitle() {
+  const available = rightBar.clientHeight - 12;
+  const [title, subtitle] = heading.children;
+  const stackedHeight = titleStack.offsetHeight - heading.offsetHeight +
+    title.offsetHeight + subtitle.offsetHeight + parseFloat(getComputedStyle(heading).rowGap);
+  heading.classList.toggle("paired", !!meta.subtitle && stackedHeight > available);
+  const scale = Math.min(1, available / titleStack.offsetHeight);
+  titleStack.style.transform = "scale(" + Math.max(0, scale) + ")";
+}
+const titleObserver = new ResizeObserver(fitTitle);
+titleObserver.observe(rightBar);
+// 只观察各项的固有尺寸，避免题识切换排法触发自身反复测量。
+for (const part of [...heading.children, ...titleStack.children]) {
+  if (part !== heading) titleObserver.observe(part);
+}
 
 if (!root) {
   document.body.insertAdjacentHTML("afterbegin", "<p style='padding:40px'>数据块为空。</p>");
@@ -989,28 +1039,85 @@ if (!root) {
 }
 
 /* 1. 建 DOM：一格至七栏（排行·位次·称号含年号次run左 · 名字中 ·
-   母亲·即位·在位右；即位/在位君主/藩王行尾书年段者有）；测量格高 */
-const nodes = [];
-collect(root, 0, nodes);
+   母亲·起年·时长右，行尾书年段者有）；测量格高 */
 
-/* 代数编号锚（@gen-first=主名[|称号]，2026-10-20 用户定谳）：该人所在辈＝
+
+// 对整棵血缘树建立字辈检索。各支始祖用永久 ID 定位。
+if (window.MingGeneration) {
+  const { inspect, variants, forms } = window.MingGeneration;
+  const rows = [...document.querySelectorAll("#zuxun-panel .zux-sec")].map(el => ({
+    el, house: el.querySelector("h3")?.textContent.replace(/位下$/, "") || "",
+    text: el.querySelector("p").textContent
+  }));
+  const { entries } = inspect(rows, people.byId);
+  for (const { node, group } of entries) {
+    if ([...group].length < 2) continue;
+    const names = new Set(node.alias || []);
+    for (const name of [node.name, ...names]) {
+      const [surname, first, ...tail] = [...name];
+      if (surname !== "朱" || !group.includes(first)) continue;
+      for (const variant of group) names.add("朱" + variant + tail.join(""));
+    }
+    names.delete(node.name);
+    node.alias = [...names];
+  }
+  for (const { el, text, house, unused, tentativeFrom } of rows) {
+    if (unused) {
+      el.classList.add("zux-unused");
+      el.title = house ? "無子除封" : "《大明會典》載此三章原無國號";
+    }
+    const p = el.querySelector("p");
+    const fragment = document.createDocumentFragment();
+    let position = 0;
+    for (const ch of text) {
+      // 零宽非连接符保留在原位置，不占用字格。
+      if (ch === "\u200c" && fragment.lastChild) { fragment.lastChild.append(ch); continue; }
+      const cell = document.createElement("span");
+      if ("，。".includes(ch)) {
+        cell.className = "zux-mark";
+      } else {
+        cell.className = "zux-glyph";
+        if (tentativeFrom != null && position >= tentativeFrom) {
+          cell.classList.add("zux-tentative");
+          cell.title = "谷府自「質」起暫標灰，賦焮有無後嗣，史載不一";
+        }
+        position++;
+      }
+      if (forms.has(ch)) cell.title = "異體同查　" + [...forms.get(ch)].join("／");
+      if (RARE_CHARS.has(ch)) {
+        loadRareInk();
+        setWrapped(cell, ch, false);
+      } else cell.textContent = ch;
+      fragment.append(cell);
+    }
+    p.replaceChildren(fragment);
+  }
+  const guide = document.querySelector("#zuxun-panel .zux-forms");
+  for (const group of variants) {
+    const pair = document.createElement("span");
+    for (const ch of [...group].join("／")) {
+      const cell = document.createElement("span");
+      cell.className = ch === "／" ? "zux-glyph zux-divider" : "zux-glyph";
+      setWrapped(cell, ch, false);
+      pair.append(cell);
+    }
+    guide.append(pair);
+  }
+}
+
+/* 代数编号锚（@gen-first=永久ID）：该人所在辈＝
    第一代，其上诸辈不占代数（代标带留空白，小笺代数行同略）；无此行或匹配
-   失败＝锚 0（根为第一代，旧态）。匹配规则同 @alias：带称号按 name+ti 甄别，
-   裸名须全树唯一；歧义/无人告警后按无锚视 */
+   失败＝锚 0（根为第一代）。 */
 let firstPerson = root;
 if (meta.genFirst) {
-  const key = meta.genFirst.split("|").map(function (s) { return s.trim(); });
-  const hits = nodes.filter(function (n) {   /* IDS 削符并认（@alias 同规） */
-    return idsStrip(n.name) === idsStrip(key[0]) &&
-           (key.length < 2 || !key[1] || idsStrip(n.ti) === idsStrip(key[1]));
-  });
-  if (!hits.length) console.warn("[lineage] @gen-first 主名无人匹配，已按无锚视（根为第一代）：", meta.genFirst);
-  else if (hits.length > 1 && key.length < 2) console.warn("[lineage] @gen-first 裸名重名歧义（须带|称号甄别），已按无锚视：", meta.genFirst);
+  const hits = people.matches(reference(meta.genFirst));
+  if (!hits.length) console.warn("[lineage] @gen-first 人物未匹配，已按无锚视（根为第一代）：", meta.genFirst);
+  else if (hits.length > 1) console.warn("[lineage] @gen-first 裸名重名歧义（须带|称号甄别），已按无锚视：", meta.genFirst);
   else firstPerson = hits[0];
 }
 const GEN_ANCHOR = firstPerson.depth;
 
-/* 藩信息行（@fief=藩名|首封人物名[|称号]|显示串，2026-10-22 用户定谳）：
+/* 藩信息行（@fief=藩名|首封人物ID|显示串）：
    版框内树上之一行（卷首行）常驻单行左对齐——悬浮/钉住/检索定位到该藩
    之人即显显示串，无信息则空行（行高恒占、切换零跳动）。藩属＝锚（首封
    藩王）支头＋其下全体男系后裔（含郡王子支与名单外宗室），嵌套锚最近
@@ -1021,32 +1128,27 @@ const GEN_ANCHOR = firstPerson.depth;
    深锚自另起头标记，瑞藩等照常）——故标记路径后移至帝系名单集建成后
    统一执行；显示串照显径用不解析语义
    （以藩名开头则藩名析出墨重首段——按藩名字段切割，仍非解析文串），
-   内禁竖线（字段数 3–4 由此有定，逾则告警跳过）；锚匹配同 @alias 规
-   （带称号按 name+ti 全串、裸名须全树唯一、IDS 削符并认），歧义/无人
+   内禁竖线；锚匹配同 @alias 规，歧义/无人
    告警跳过；藩名重复前行生效、同支头双藩后行跳过（validate 镜像同查）。
-   数据驱动：无 @fief 之壳槽/条整条不建、FIEF_H=0 版面分毫不动——
-   清/晋/模板壳零扰（藩设计仅限明壳，2026-10-14 定谳之续） */
+   无 @fief 时保留上框空白。 */
 const fiefs = [];            /* {name, head, text} 生效者按书写序 */
 const fiefOf = new Map();    /* 节点 → 藩（最近支头优先） */
-let FIEF_H = 0, fiefSlot = null, fiefBar = null, fiefNameEl = null, fiefTxtEl = null;
+let fiefBar = null, fiefNameEl = null, fiefTxtEl = null;
+let fiefScrolled = false;
 if ((meta.fiefs || []).length) {
   const seenFief = new Map();   /* 藩名 → 序（重复前行生效） */
   const seenHead = new Map();   /* 锚节点 → 藩名（同支头双藩后行跳过） */
   meta.fiefs.forEach(function (entry) {
     const parts = entry.split("|").map(function (s) { return s.trim(); });
-    if (parts.length < 3 || parts.length > 4 || !parts[0] || !parts[1]) {
-      console.warn("[lineage] @fief 应书 藩名|首封人物名[|称号]|显示串（显示串不得含竖线），已跳过：", entry);
+    if (parts.length < 3 || parts.length > 5 || !parts[0] || !parts[1]) {
+      console.warn("[lineage] @fief 应书 藩名|首封人物ID|显示串（显示串不得含竖线），已跳过：", entry);
       return;
     }
     const name = parts[0], text = parts[parts.length - 1];
     if (!text) { console.warn("[lineage] @fief 显示串为空，已跳过：", name); return; }
-    const key = parts.length === 4 ? [parts[1], parts[2]] : [parts[1]];
-    const hits = nodes.filter(function (n) {   /* IDS 削符并认（@alias 同规） */
-      return idsStrip(n.name) === idsStrip(key[0]) &&
-             (key.length < 2 || !key[1] || idsStrip(n.ti) === idsStrip(key[1]));
-    });
-    if (!hits.length) { console.warn("[lineage] @fief 首封人物名无人匹配，该藩信息行不出，已跳过：", entry); return; }
-    if (hits.length > 1 && key.length < 2) { console.warn("[lineage] @fief 裸名重名歧义（须带|称号甄别），已跳过：", entry); return; }
+    const hits = people.matches(reference(parts.slice(1, -1).join("|")));
+    if (!hits.length) { console.warn("[lineage] @fief 首封人物未匹配，已跳过：", entry); return; }
+    if (hits.length > 1) { console.warn("[lineage] @fief 裸名重名歧义（须带|称号甄别），已跳过：", entry); return; }
     if (seenFief.has(name)) { console.warn("[lineage] @fief 藩名重复（前行生效），后行已跳过：", name); return; }
     const head = hits[0];
     if (seenHead.has(head)) { console.warn("[lineage] @fief 同支头已属「" + seenHead.get(head) + "」，后行已跳过：", name); return; }
@@ -1059,17 +1161,14 @@ if ((meta.fiefs || []).length) {
   });
 }
 if (fiefs.length) {
-  FIEF_H = px("--lineage-fief-h");   /* 预留行高＝版框上线让位 14＋行条 32（css 注） */
-  fiefSlot = document.createElement("div");
-  fiefSlot.id = "fief-slot";
   fiefBar = document.createElement("div");
   fiefBar.id = "fief-bar";
+  fiefBar.addEventListener("scroll", () => { fiefScrolled = fiefBar.scrollLeft !== 0; }, { passive: true });
   fiefBar.setAttribute("role", "status");   /* 藩文随悬浮更易，辅助技术活区播报 */
   fiefNameEl = document.createElement("span"); fiefNameEl.className = "fief-name";
   fiefTxtEl = document.createElement("span"); fiefTxtEl.className = "fief-txt";
   fiefBar.appendChild(fiefNameEl); fiefBar.appendChild(fiefTxtEl);
-  fiefSlot.appendChild(fiefBar);
-  board.prepend(fiefSlot);   /* board 唯一流内成员：自然落卷首（余皆 absolute 不争位） */
+  topBar.append(fiefBar);
 }
 
 /* 君位传承名单（@throne / @throneN，一行一名单、可多行，按书写序；
@@ -1077,10 +1176,7 @@ if (fiefs.length) {
    详 _lvl 算处注；值可带「前缀[首位,后续]:」如 明朝[開國,即位]: /
    晉國[受封,即位]:——前缀作位次前缀，括号对＝该名单首条/后续条即位栏
    结词，书繁照显、漏书或不成对兜底 開國/即位并告警）：
-   条目＝名字|称号，与人物行严格匹配（称号＝称号栏首节，或称号栏全串
-   ——多称号行如「趙惠王 安陽王」整串亦中；次节单写不中），
-   重名者赖称号甄别（如 姬某|晉殤叔 只命中殤叔、不涉其余「姬某」）；
-   裸名条目为旧式，仅全树名字唯一时可用；歧义（多命中）与未匹配条目
+   正式条目为永久 ID。允许本地预览姓名草稿，歧义与未匹配条目
    console.warn 后跳过、不占号。成员诸栏加粗；各名单独立编序
    （位次＝首现序数，复辟重入列不占号）；名单不画线（君位传承不画线，
    连线仅父子血缘墨线）。
@@ -1093,8 +1189,8 @@ if (fiefs.length) {
    条目）合法无害——占位待填，不告警。
    同名前缀合法（2026-10-31 用户定谳：明史两衡藩——洪武朱允熞系／成化
    朱祐楎系并存）：名单系数组、同名者各自独立成链（序号编位／顺接边／
-   浮层互不相扰），前端同名显示（藩位次同显「衡王」）；@focus-skip 前缀
-   命中作用于全部同名名单，@throne-link 引用取书写序首现并告警 */
+   浮层互不相扰），前端同名显示（藩位次同显「衡王」）；
+   @focus-skip 和 @throne-link 用「前缀@首位永久ID」明确指定。 */
 const groups = (meta.thrones || []).map(function (thr) {
   const val = thr.val;
   /* 前缀[结词对]:条目…——括号为独立捕获组，前缀恒净（藩判定/位次/
@@ -1119,11 +1215,7 @@ const groups = (meta.thrones || []).map(function (thr) {
     firstWord: sw.length === 2 ? sw[0] : "開國",
     nextWord: sw.length === 2 ? sw[1] : "即位",
     entries: (mm ? mm[3] : val).split(/[,,]/).map(function (s) { return s.trim(); })
-      .filter(Boolean).map(function (s) {
-        const i = s.indexOf("|");
-        return i < 0 ? { name: s, ti: null }
-                     : { name: s.slice(0, i).trim(), ti: s.slice(i + 1).trim() };
-      })
+      .filter(Boolean).map(reference)
   };
 });
 /* 位次用字：@rank-word（缺省「皇帝」）；非「皇帝」时排行不冠皇字（先秦径称長子）。
@@ -1131,34 +1223,11 @@ const groups = (meta.thrones || []).map(function (thr) {
 const RANK_WORD = meta["rank-word"] || "皇帝";
 const PRINCE = RANK_WORD === "皇帝" ? "皇" : "";
 const PRINCE_PREFIX = meta["prince-prefix"] || "";
-/* 名字/名字+称号 → 节点索引：名单条目解析为节点引用，
-   此后加粗、位次、排行冠字、浮层一律以节点为键，重名歧义根除 */
-/* 键一律 IDS 削符（2026-10-21 定谳「原串＋削符并检」之 @设置侧镜像）：
-   名单条目书 IDS 原形或削符形皆中，人物行书与不书 IDS 亦互中 */
-const byKey = new Map();       /* 「名\0称号首节」→ [节点] */
-const byKeyFull = new Map();   /* 「名\0称号栏全串」→ [节点]（多称号条目全串匹配用；年号段不入匹配） */
-const byNameAll = new Map();   /* 「名」→ [节点]（裸名旧式条目用） */
-for (const n of nodes) {
-  const nm = idsStrip(n.name);
-  const ti1 = n.ti ? idsStrip(n.ti.split(" ")[0]) : "";   /* n.ti 已归一单空格分隔 */
-  for (const pair of [[byKey, nm + "\u0000" + ti1], [byNameAll, nm]]) {
-    if (!pair[0].has(pair[1])) pair[0].set(pair[1], []);
-    pair[0].get(pair[1]).push(n);
-  }
-  if (n.ti.includes(" ")) {   /* 多称号行：全串另索引 */
-    const k = nm + "\u0000" + idsStrip(n.ti);
-    if (!byKeyFull.has(k)) byKeyFull.set(k, []);
-    byKeyFull.get(k).push(n);
-  }
-}
 function resolveEntry(g, e) {
-  const enm = idsStrip(e.name);
-  const cands = e.ti === null ? byNameAll.get(enm) || []
-    : byKey.get(enm + "\u0000" + idsStrip(e.ti)) ||
-      byKeyFull.get(enm + "\u0000" + idsStrip(e.ti.replace(/\s+/g, " ").trim())) || [];
+  const cands = people.matches(e, true);
   if (cands.length === 1) return cands[0];
   console.warn("[lineage] @throne 条目" + (cands.length ? "歧义（命中 " + cands.length + " 人）" : "未匹配") +
-               "，已跳过：", g.prefix + ":" + e.name + (e.ti === null ? "" : "|" + e.ti));
+               "，已跳过：", g.prefix + ":" + (e.id ?? e.name) + (e.ti === null ? "" : "|" + e.ti));
   return null;
 }
 const throneSet = new Set();       /* 帝系名单成员节点（加粗、排行冠皇、深链代钉） */
@@ -1191,14 +1260,21 @@ groups.forEach(function (g) {
 });
 /* 即位栏结词：按节点所属名单首现之位取词——首条＝firstWord、
    后续＝nextWord；复辟重入或跨名单者以首次指派为定——首现锁定（2026-10-22
-   定谳：与位次「同级后书覆盖/跨级压级」各归各，结词不随覆盖走）。
-   名单外节点偶书年段者兜底结「即位」（见即位栏渲染处） */
+   定谳：与位次「同级后书覆盖/跨级压级」各归各，结词不随覆盖走）。 */
 const nodeSuffix = new Map();
 groups.forEach(function (g) {
   g.resolved.forEach(function (n, i) {
     if (n && !nodeSuffix.has(n)) nodeSuffix.set(n, i === 0 ? g.firstWord : g.nextWord);
   });
 });
+/* 人物栏与年份检索共用。入传位名单者沿用名单结词，兼任宗理也不例外。
+   名单外逐项看称号末尾，兼有追封王号、世子等称号时仍能识别职务。 */
+function tenureLabels(n) {
+  const suffix = nodeSuffix.get(n);
+  const role = !suffix && n.ti.match(/(奉祀|宗理)(?=\s|$)/);
+  if (role) return { start: role[1] === "奉祀" ? "始奉祀" : "任宗理", span: role[1] };
+  return { start: suffix || "即位", span: "在位" };
+}
 /* 检索排序级 _lvl（2026-10-15 用户定谳）：名单键号即级——@throne＝1级
    （帝王）、@throne2＝2级（藩王）、@throne3＝3级（郡王）、@throneN 照号
    认级；一人挂多名单取最小号；不属任何名单者（宗室）＝在场名单最大级
@@ -1241,15 +1317,21 @@ fiefs.forEach(function (fief) {
    单人名单成员无顺接边，悬浮仍生效（2026-10-14 用户定谳）：只淡出
    无关者、墨线退背景，不画朱线——悬浮资格以「在非 focus-skip 名单中」
    （hoverables）为判，不赖边之有无 */
-const skip = new Set((meta["focus-skip"] || "").split(/[,,]/).map(function (s) { return s.trim(); }).filter(Boolean));
+const groupByKey = groupIndex(groups);
+const skip = new Set();
+for (const key of (meta["focus-skip"] || "").split(/[,，]/).map(s => s.trim()).filter(Boolean)) {
+  const group = groupByKey.get(key);
+  if (group) skip.add(group);
+  else console.warn("[lineage] @focus-skip 名单不存在或有歧义，请核对前缀@首位永久ID：", key);
+}
 const hoverables = new Set();   /* 非 @focus-skip 名单之全部已解析成员（含单人名单） */
 groups.forEach(function (g) {
-  if (skip.has(g.prefix)) return;
+  if (skip.has(g)) return;
   g.resolved.forEach(function (n) { if (n) hoverables.add(n); });
 });
 const focusEdges = [];
 groups.forEach(function (g) {
-  if (skip.has(g.prefix)) return;
+  if (skip.has(g)) return;
   for (let i = 0; i + 1 < g.resolved.length; i++) {
     const a = g.resolved[i], b = g.resolved[i + 1];
     if (!a || !b) continue;
@@ -1264,26 +1346,18 @@ groups.forEach(function (g) {
 /* 跨名单传位（@throne-link=前缀A>前缀B，逗号可多）：A 名单末位已解析成员
    →B 名单首位已解析成员成边，与名单内顺接边同权；前缀未匹配或两端
    无人者告警跳过。须建 focusInc/来回对之前入列 */
-(meta["throne-link"] || "").split(/[,,]/).map(function (s) { return s.trim(); }).filter(Boolean)
+(meta["throne-link"] || "").split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean)
   .forEach(function (pair) {
-    const ab = pair.split(/[>>]/).map(function (s) { return s.trim(); });
-    /* 同名前缀（合法，两衡藩系等）：跨名单引用有二择之歧义，引擎取书写序
-       首现并显式告警——名单本身各自独立成链，歧义仅生于引用处 */
-    const byPfx = function (p) {
-      const m = groups.filter(function (g) { return g.prefix === p; });
-      if (m.length > 1)
-        console.warn("[lineage] @throne-link 前缀「" + p + "」同名 " + m.length + " 名单，取书写序首现：", pair);
-      return m[0];
-    };
-    const ga = byPfx(ab[0]);
-    const gb = byPfx(ab[1]);
+    const ab = pair.split(/[>＞]/).map(s => s.trim());
+    const ga = ab.length === 2 && groupByKey.get(ab[0]);
+    const gb = ab.length === 2 && groupByKey.get(ab[1]);
     const ra = ga ? ga.resolved.filter(Boolean) : [];
     const rb = gb ? gb.resolved.filter(Boolean) : [];
     const a = ra.length ? ra[ra.length - 1] : null;
     const b = rb.length ? rb[0] : null;
     if (a && b) focusEdges.push(Object.assign([a, b],
       { pre: ra.length > 1 ? ra[ra.length - 2] : null, suc: rb.length > 1 ? rb[1] : null }));
-    else console.warn("[lineage] @throne-link 前缀未匹配或端点无人，已跳过：", pair);
+    else console.warn("[lineage] @throne-link 名单不唯一或端点无人，请核对前缀@首位永久ID：", pair);
   });
 /* 跨名单去重（2026-10-14 用户定谳）：同一人得身兼数名单（如 朱見𣹟 既在
    鄭藩主名单、又在 鄭藩東垣名单）——各名单传承边照常分别生成、尽入悬浮层，
@@ -1337,18 +1411,16 @@ const branchOf = new Map();    /* 可隐藏的人物 → 支头 */
 const heads = new Set();
 const collapsed = new Set();
 if (board.dataset.foldRoot) {
-  const roots = byNameAll.get(board.dataset.foldRoot) || [];
+  const foldRoot = people.byId.get(board.dataset.foldRoot);
   const always = new Set((board.dataset.alwaysOpen || "").split(/\s+/));
   const keep = new Set();
-  for (const name of (board.dataset.keepPaths || "").split(/\s+/).filter(Boolean)) {
-    for (const person of byNameAll.get(name) || []) {
-      for (let p = person; p && p.name; p = p.parent) keep.add(p);
-    }
+  for (const id of (board.dataset.keepPaths || "").split(/\s+/)) {
+    for (let p = people.byId.get(id); p && p.name; p = p.parent) keep.add(p);
   }
   // 离线全谱校验和字库采集可直接打开完整视图。
   const full = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
-  if (roots.length === 1) for (const head of roots[0].children) {
-    if (always.has(head.name)) continue;
+  if (foldRoot) for (const head of foldRoot.children) {
+    if (always.has(head.personId)) continue;
     function visit(n) {
       if (!keep.has(n)) {
         branchOf.set(n, head);
@@ -1365,10 +1437,16 @@ const els = new Map();
 const elOwner = new WeakMap();
 const levelH = [], depths = [], levelTop = [];
 const NAME_CX_OFF = COL_W / 2, LINE_GAP = 8;
+function personCaption(n) {
+  return [n.personId, n.lineageCode && "系=" + n.lineageCode, n.ordinalStatus].filter(Boolean).join("  ");
+}
 function createPerson(n) {
   const d = document.createElement("div");
   const isImp = throneSet.has(n);
   d.className = isImp ? "node imp" : "node";
+  if (n.personId) d.dataset.personId = n.personId;
+  if (n.lineageCode) d.dataset.lineageCode = n.lineageCode;
+  d.title = personCaption(n);
   const bad = isImp ? MAIN_BOLD_BAD : null;   /* 加粗栏绕开合成加粗坏字 */
   const name = document.createElement("div");
   name.className = "name"; setWrapped(name, n.name, true, bad);
@@ -1436,21 +1514,20 @@ function createPerson(n) {
   }
   if (n.mo) { mo = document.createElement("div"); mo.className = "mo"; setWrapped(mo, n.mo, true, bad); d.appendChild(mo); }
   let ji = null, zai = null;
-  if (n.segs && n.segs.length) {   /* 即位/在位（君主/藩王行尾年段）：两栏各按有无
-      独立生成（年与年数得单书，缺栏递补贴位）——即位栏串有年诸段「与」接结
-      名单结词（nodeSuffix，@throne 括号对定之）；在位栏合有年数诸段：年月并月
+  if (n.segs && n.segs.length) {   /* 起年/时长两栏各按有无独立生成，缺栏递补贴位。
+      起年栏串有年诸段「与」接结词，时长栏合有年数诸段，年月并月
       （1年=12月）、天自为计——天不升格为月，数皆平写：纯年显年（按单位判，
       裸 0 含零年）、满一年显年（弃月弃天）、满一月显月（弃天）、纯天显天
       （0天 显零天）；未蒞段整栏优先只显「未蒞」二字（异体「莅」折正字「蒞」）；
       即位段数与年号 run 数互校 */
+    const labels = tenureLabels(n);
     const ySegs = n.segs.filter(function (s) { return s.y !== null; });
     const dSegs = n.segs.filter(function (s) { return s.u !== null; });
     if (ySegs.length) {
       ji = document.createElement("div"); ji.className = "ji";
       setWrapped(ji, ySegs.map(function (s) {
         return (s.y < 0 ? "前" : "") + hanDigits(Math.abs(s.y)) + "年";
-      }).join("与") +   /* 段年自足「前＋数＋年」、段间「与」顺接：一三四五年与一四五七年即位 */
-         (nodeSuffix.get(n) || "即位"), true, bad);   /* 名单外书年段者兜底「即位」 */
+      }).join("与") + labels.start, true, bad);
       d.appendChild(ji);
     }
     if (dSegs.length) {
@@ -1464,7 +1541,7 @@ function createPerson(n) {
         const durations = dSegs.map(function (s) {
           return s.u === "未逾年" ? s.u : hanNum(s.n) + s.u;
         });
-        setWrapped(zai, "在位" + durations.join("与"), true, bad);
+        setWrapped(zai, labels.span + durations.join("与"), true, bad);
       } else {
         let yrs = 0, mons = 0, dys = 0;
         dSegs.forEach(function (s) {
@@ -1475,7 +1552,7 @@ function createPerson(n) {
         const mAll = yrs * 12 + mons;               /* 年月并月（1年=12月） */
         /* 纯年支按单位判（诸段皆「年」），不按累计数值真假——0天 之 dys=0
            系假值，旧式误落纯年支显「零年」；改判后 0天→零天、裸0→零年各归其位 */
-        setWrapped(zai, "在位" + (dSegs.every(function (s) { return s.u === "年"; }) ? hanNum(yrs) + "年"
+        setWrapped(zai, labels.span + (dSegs.every(function (s) { return s.u === "年"; }) ? hanNum(yrs) + "年"
                                 : mAll >= 12 ? hanNum(Math.floor(mAll / 12)) + "年"
                                 : mAll >= 1 ? hanNum(mAll) + "月"    /* 有天段并存时弃天（栏简） */
                                 : hanNum(dys) + "天"), true, bad);   /* 天恒显天，不升格为月（含零天） */
@@ -1567,61 +1644,79 @@ function measureColumns() {
   return insL;
 }
 
-function placeHeadingSeal() {
-  /* 4b. 方印（可选 @seal=图径）：右端题识正下之方印，边长定值 100px、
-     题识块（COL_W 130）下居中；正片叠底令白文透纸。
-     定位规则：恒在题识「文字实际 extent 底缘」之下再空 SEAL_GAP，不覆字——
-     盒高（offsetHeight）不保证等于竖排文字实 extent，故以 Range 量文字
-     底缘（视觉px 经 scale 折算回布局px）；字体 swap 完毕度量或变，重定位一次 */
-  const seal = board.querySelector(".seal");
-  if (seal) {
-    seal.style.left = (heading.offsetLeft + (COL_W - 100) / 2) + "px";
-  } else if (meta.seal) {
-    const sealEl = document.createElement("img");
-    sealEl.className = "seal";
-    sealEl.fetchPriority = "low";
-    sealEl.decoding = "async";
-    sealEl.src = meta.seal;
-    sealEl.alt = "";
-    sealEl.setAttribute("aria-hidden", "true");
-    board.appendChild(sealEl);
-    sealEl.style.width = sealEl.style.height = "100px";
-    sealEl.style.left = (heading.offsetLeft + (COL_W - 100) / 2) + "px";
-    const SEAL_GAP = 24;                          /* 文字底缘与印顶之距（布局px） */
-    const placeSeal = function () {
-      const scale = (sealEl.getBoundingClientRect().width / 100) || 1;   /* 视觉px/布局px（根 zoom） */
-      const hb = heading.getBoundingClientRect();
-      const rr = document.createRange();
-      rr.selectNodeContents(heading);
-      const textBottom = heading.offsetTop + (rr.getBoundingClientRect().bottom - hb.top) / scale;
-      sealEl.style.top = (textBottom + SEAL_GAP) + "px";
-    };
-    placeSeal();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeSeal);
-  }
+const generationColumn = document.createElement("div");
+generationColumn.id = "generation-column";
+leftBar.setAttribute("aria-hidden", "true");
+leftBar.append(generationColumn);
+
+function makeSlider(vertical) {
+  const slider = document.createElement("input");
+  slider.id = vertical ? "lineage-scroll-y" : "lineage-scroll";
+  slider.className = "lineage-slider";
+  slider.type = "range";
+  slider.min = "0";
+  slider.step = "any";
+  slider.setAttribute("aria-label", vertical ? "縱向捲動世系圖" : "橫向捲動世系圖");
+  slider.setAttribute("aria-orientation", vertical ? "vertical" : "horizontal");
+  slider.setAttribute("aria-controls", main.id);
+  slider.addEventListener("input", () => {
+    if (vertical) main.scrollTop = slider.valueAsNumber;
+    else main.scrollLeft = slider.valueAsNumber;
+  });
+  return slider;
 }
+const panX = makeSlider(false), panY = makeSlider(true);
+bottomBar.append(panX);
+document.body.append(panY);
+panY.addEventListener("click", ev => ev.stopPropagation());
+bottomBar.addEventListener("click", ev => ev.stopPropagation());
+
+// 滚动时只同步代标及两轴位置；画板尺寸、收展或缩放变化时再量滚动范围。
+function syncSlider(slider, value) {
+  slider.valueAsNumber = value;
+  const percent = slider.disabled ? 0 : slider.valueAsNumber / Number(slider.max) * 100;
+  slider.style.setProperty("--progress", percent + "%");
+  slider.setAttribute("aria-valuetext", Math.round(percent) + "%");
+}
+function syncScroll() {
+  const x = main.scrollLeft, y = main.scrollTop;
+  generationColumn.style.transform = "translateY(" + -y + "px)";
+  syncSlider(panX, x);
+  syncSlider(panY, y);
+}
+function updateScrollRange() {
+  const maxX = Math.max(0, main.scrollWidth - main.clientWidth);
+  const maxY = Math.max(0, main.scrollHeight - main.clientHeight);
+  panX.max = String(maxX);
+  panY.max = String(maxY);
+  panX.disabled = !maxX;
+  panY.disabled = !maxY;
+  syncScroll();
+}
+main.addEventListener("scroll", syncScroll, { passive: true });
+const sizeObserver = new ResizeObserver(updateScrollRange);
+sizeObserver.observe(main);
+sizeObserver.observe(board);
 
 function layoutTree() {
   syncPeople();
   levelH.length = depths.length = levelTop.length = 0;
-  board.querySelectorAll(".gen").forEach(g => g.remove());
+  generationColumn.replaceChildren();
 
   const insL = measureColumns();
   const GUARD = px("--lineage-guard");
   const padL = Math.max(12, GUARD - insL);          /* 版框左线 → 树最左字盒 */
-  const padR = Math.max(12, GUARD - hInsR);         /* 题识最右字盒 → 版框右线 */
-  const padT = Math.max(PAD_TOP, GUARD);            /* 版框上线 → 首行字盒 */
-  const padB = Math.max(PAD_TOP + FR_B + 8, GUARD); /* 末行字盒 → 版框下线 */
-  const padM = 12;                                  /* 树右缘 → 题识条（无线层，仅留白） */
+  const padT = Math.max(PAD_TOP, GUARD);
+  const padB = padT;
 
   /* 2. 竖排世系：辈分=行（上起，行＝全树深度），显示树同辈按子树宽横向展开；
-     最右留题名条。树区原点＝版框左内缘 + 代标带 + 左垫。
+     代标和题识在画板外，树区只需保留两端内边距。
      列半步方案（补位空列已废——「空洞」根除）：宽与列位同源——跨度恒为
      诸子列数之和（span = k·PITCH − GAP_X），父中心＝首末子中心均值，得落
      半列（m 取 .5，父悬两子列正中——经典树画），偶跨不再插空列凑整；
      兄弟跨度以列预算记账（c.S 累加）、互不重叠，宽度公式与列位同出 k——
      旧「人名覆盖」缺陷之根因（宽与列位不同源致同格双树、列位逆序）仍无从产生 */
-  const ORIGIN = FR_L + GEN_W + padL;
+  const ORIGIN = padL;
   const dRoot = shown[0];
   (function layoutCells(node) {
     const cs = node.childrenD;
@@ -1659,34 +1754,25 @@ function layoutTree() {
   }
   for (const head of heads) levelH[head.depth] = Math.max(levelH[head.depth], head.branchBottom);
   for (let d = 0; d < levelH.length; d++) if (levelH[d]) depths.push(d);
-  let acc = FR_T + padT + FIEF_H;   /* 藩信息行预留行高整树随之下移（无 @fief 之壳 FIEF_H=0 旧态） */
+  let acc = padT;
   for (const d of depths) { levelTop[d] = acc; acc += levelH[d] + GAP_Y; }
   const boardH = acc - GAP_Y + padB;
 
-  boardW = ORIGIN + dRoot.w + padM + COL_W + padR + FR_R;  /* 树区 + 题名条 */
+  boardW = ORIGIN + dRoot.w + GUARD;
 
-  /* 3b. 代标：版框内最左代标带，逐辈竖排「第一代…」，与该辈行带垂直居中；
+  /* 3b. 代标：逐辈竖排「第一代…」，与该辈行带垂直居中；
      锚上诸辈（@gen-first）整带留空白——不建 .gen 元素（用户定谳） */
   for (const d of depths) {
     const genNo = d + 1 - GEN_ANCHOR;
     if (genNo < 1) continue;
     const g = document.createElement("div");
     g.className = "gen";
-    g.setAttribute("aria-hidden", "true");
     setWrapped(g, "第" + hanNum(genNo) + "代", true);
-    g.style.left = (FR_L + 8) + "px";
-    g.style.width = (GEN_W - 12) + "px";
-    g.style.top = (levelTop[d] + levelH[d] / 2) + "px";
-    board.appendChild(g);
+    g.style.top = "calc(" + (levelTop[d] + levelH[d] / 2) + "px * var(--tree-scale, 1))";
+    generationColumn.appendChild(g);
   }
-  calibrateFallback(board.querySelectorAll(".gen .ch.fbc, .gen .ch.ink, .gen .ch.ids"));
+  calibrateFallback(generationColumn.querySelectorAll(".ch.fbc, .ch.ink, .ch.ids"));
   alignDots();
-
-  /* 4. 题头：竖题居右，如挂轴卷端题识（无栏线，仅留白条） */
-  heading.style.left = (ORIGIN + dRoot.w + padM) + "px";
-  heading.style.top = (FR_T + 26 + FIEF_H) + "px";   /* 题识随树同移（藩信息行让位） */
-
-  placeHeadingSeal();
 
   /* 5. 连线：仅父子血缘墨线——每父一梳式正交墨线：父名底垂下至辈间廊道
      之横担（横担横贯其全部子列），各子自横担垂下收于名顶，无箭镞。
@@ -1736,6 +1822,7 @@ function layoutTree() {
   inkEl = svg.querySelector("path.ink");
   resetRoutes();
   indexKeyboard();
+  updateScrollRange();
 }
 
 function lineStart(n) { return levelTop[n.depth] + (n.branchBottom || n.nameH) + LINE_GAP; }
@@ -2172,7 +2259,7 @@ const applyFocus = function (node) {
   focusPath.setAttribute("d", edges.map(function (e) { return e.d; }).join(" "));
 };
 function bindPerson(n, el) {
-  el.addEventListener("click", function () { setHash(n); });
+  el.addEventListener("click", function () { kSet(n, false); setHash(n); });
   if (fiefBar) {
     el.addEventListener("mouseenter", function () { fiefHover = n; if (!pinned) syncFief(); });
     el.addEventListener("mouseleave", function () {
@@ -2199,11 +2286,7 @@ document.addEventListener("click", function () {   /* 点空白解除钉住 */
    此处另挂全树，同元素并存不悖）；钉住＝复用传位层 pinned（联动进退：
    钉住/点空白/Esc 处皆已补 syncFief）；检索定位联动（locate 写 fiefHover，
    名单外宗室亦同）。优先 pinned > fiefHover，皆无则空行（行高常驻，
-   悬浮切换全卷零跳动）。粘顶 JS 兜底：纵滚在 body、main 仅横滚
-   （overflow-y:hidden 吞 sticky 纵轴）——监听 window scroll 切 .pin
-   （fixed 钉视口顶、zoom:var(--unzoom) 抵根缩放、视观 1:1 寻人/水印同法），
-   横轴 CSS sticky left 照常（main 即横滚容器，横滚深处字随左缘恒可读）。
-   判据 r.top<0 严格小于：卷首自然位 slot top 恰 0，页顶不误钉 */
+   上框在卷首和浏览途中使用相同的字级与行高）。 */
 let fiefHover = null;                 /* 信息条当前关注之人（悬浮或检索定位所写） */
 /* 藩条句号归底（2026-10-24 用户定谳「句号居中」）：文悦 U+3002 字形墨域
    0.28..0.48em（em 盒居中系该库设计本相，竖排语境无碍），横排行条观之
@@ -2235,6 +2318,11 @@ const syncFief = function () {
   const f = (t && fiefOf.get(t)) || null;
   if (f === fiefShown) return;
   fiefShown = f;
+  // 人物高亮刚改变时直接写 scrollLeft 会强制重排全谱。只在读者横向浏览过介绍后复位。
+  if (fiefScrolled) {
+    fiefBar.scrollLeft = 0;
+    fiefScrolled = false;
+  }
   if (!f) {
     fiefNameEl.textContent = ""; fiefTxtEl.textContent = "";
     fiefBar.title = "";
@@ -2250,20 +2338,7 @@ const syncFief = function () {
   }
   wrapFiefDots(fiefNameEl); wrapFiefDots(fiefTxtEl);
 };
-if (fiefBar) {
-  const pinTick = function () {
-    /* 判据 r.top<0 严格小于：卷首自然位 slot top 恰 0，页顶不误钉。
-       钉住下界＝board 底缘（sticky 之高容器等价物）而非 slot 底缘——
-       slot 仅一行高，滚逾即判「出屏」会致板尚在屏而误解钉（探针实证：
-       明壳全页纵深不足两千视观 px，滚到底 slot 早没而树犹在）；
-       整板滚出（页脚现）方归卷首原位 */
-    fiefBar.classList.toggle("pin",
-      fiefSlot.getBoundingClientRect().top < 0 && board.getBoundingClientRect().bottom > 0);
-  };
-  window.addEventListener("scroll", pinTick, { passive: true });
-  window.addEventListener("resize", pinTick);
-  pinTick();
-}
+
 
 /* ── 键盘导航（渐进增强，2026-10-15；引擎全生成、壳零改） ─────────────
    漫游 tabindex：tab 序中恒只一个节点（当前焦点人，初态＝首屏人物，locate
@@ -2341,28 +2416,84 @@ function toggleBranch(head, button) {
   const after = button.getBoundingClientRect();
   const scale = main.getBoundingClientRect().width / main.offsetWidth || 1;
   main.scrollLeft += (after.left - before.left) / scale;
-  if (after.top !== before.top) window.scrollBy({ top: after.top - before.top, behavior: "instant" });
+  main.scrollTop += (after.top - before.top) / scale;
 }
 
-// 长卷两端的支头可能远在首屏之外。跳转只移动视野，保持各支收展状态。
-if (heads.size) {
+// @branch-nav 的始封王可尚无传位记录，也可能在另一藩的收起部分。
+// 按谱中人物绑定，不能拿藩名或收展按钮当作人物索引。
+const compact = matchMedia("(max-width: 900px), (pointer: coarse)");
+function buildBranchNav() {
+  if (!meta.branchNav.length) return;
   const nav = document.createElement("nav");
   nav.id = "branch-nav";
-  nav.setAttribute("aria-label", "各藩位置");
-  for (const head of heads) {
-    const jump = document.createElement("button");
-    jump.type = "button";
-    jump.textContent = fiefOf.get(head)?.name || head.name;
-    jump.title = "前往" + head.name + "的收展按鈕";
-    jump.addEventListener("click", function () {
-      const toggle = els.get(head).querySelector(".branch-toggle");
-      toggle.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-      toggle.focus({ preventScroll: true });
-      kSet(head, false);
-    });
-    nav.appendChild(jump);
+  nav.setAttribute("aria-label", "各藩世系");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.id = "branch-nav-toggle";
+  toggle.textContent = "各藩世系";
+  const body = document.createElement("div");
+  body.id = "branch-nav-body";
+  toggle.setAttribute("aria-controls", body.id);
+  function setOpen(open) {
+    if (open && compact.matches) closePanel();
+    body.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
   }
-  document.body.appendChild(nav);
+  setOpen(false);
+  compact.addEventListener("change", () => setOpen(false));
+  toggle.addEventListener("click", () => setOpen(body.hidden));
+  nav.addEventListener("click", ev => ev.stopPropagation());
+  nav.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && !body.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  nav.append(toggle, body);
+  if (meta["branch-note"]) {
+    const note = document.createElement("p");
+    note.textContent = meta["branch-note"];
+    body.append(note);
+  }
+  const list = document.createElement("div");
+  list.id = "branch-list";
+  body.append(list);
+  for (const row of meta.branchNav) {
+    const colon = row.indexOf(":");
+    if (colon < 1) continue;
+    const group = document.createElement("div");
+    group.className = "branch-group";
+    const series = document.createElement("span");
+    series.className = "branch-series";
+    series.textContent = row.slice(0, colon).trim();
+    const items = document.createElement("div");
+    for (const item of row.slice(colon + 1).split(",")) {
+      const [label, ...target] = item.split("|").map(s => s.trim());
+      const hits = people.matches(reference(target.join("|")), true);
+      if (hits.length !== 1) {
+        console.warn("[lineage] @branch-nav 始封王須唯一，已跳過", item);
+        continue;
+      }
+      const head = hits[0];
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.dataset.branch = head.personId;
+      jump.textContent = label.replace(/^\*/, "");
+      jump.title = [head.name, head.ti].filter(Boolean).join("　");
+      if (label.startsWith("*")) jump.className = "is-highlighted";
+      jump.addEventListener("click", () => {
+        if (compact.matches) setOpen(false);
+        locate(head, "instant");
+        const el = els.get(head);
+        (el.querySelector(".branch-toggle") || el).focus({ preventScroll: true });
+      });
+      items.append(jump);
+    }
+    group.append(series, items);
+    list.append(group);
+  }
+  bottomBar.prepend(nav);
+  return () => setOpen(false);
 }
 
 /* ── 寻人与深链（渐进增强：DOM 全由引擎生成，壳零改） ──────────────
@@ -2378,17 +2509,13 @@ if (heads.size) {
      小笺第二行只显所中段起讫（在位一三四五至一四四九）；欠在位数或
      书月、天、「未逾年」只中即位年当年，无即位年之段不中；结果按段起始年升序，
      同年按级（@throne 键号）、同级按代数。
-   深链（2026-10-15 起年深链并收）：#人名 字体就绪后立即定位加亮，
-     点任一节点回写 hash（replaceState 不污历史）——博文
-     可径链某人某格；#年=1449（前/公元前负轴、汉字数字均认，口径同年
-     检索）定位段起始年升序之首条并留年榜小笺——博文可径链时间点。
-     缺字重名者用附加称号等信息的链接区分。只给姓名时取文档序第一人。
+   人物链接用 #永久ID，年份链接 #年=1449 打开当年检索结果。
    键盘导航（2026-10-15）：漫游 tabindex 入板（初态始祖，定位随移），
      ↑↓走辈（父/最近子，无子落下一辈最近列）、←→走列（同辈相邻）、
      Enter/空格＝点击（深链回写＋君主钉传位层）、Esc 解除钉住——详
      「键盘导航」节注。
    @alias 别名（_falias）并入名字级名次：主名原字全同优先，折叠全同=0、子串=1；
-     候选小笺仍只显主名，#别名 深链亦定位（locate 后回写主名）。
+     候选小笺只显示人物资料，定位后回写永久 ID。
    简繁：查询与节点字段同表折叠为简体再比——输入「朱祁镇」即中「朱祁鎮」。
      表由 tools/gen-t2s.mjs 据内收 OpenCC 字表生成（数据块用字之繁简
      对照全集，数据添字后重跑即补，表字随 subset-fonts.mjs 自动入子集）；
@@ -2437,7 +2564,7 @@ const T2S = {};
 const fold = function (s) {
   if (!s) return s;
   let out = "";
-  // 索引、输入和人名深链共用此处。间隔号可省略，显示和链接回写保留原名。
+  // 姓名索引和查询输入共用此处。间隔号可省略，显示和链接回写保留原名。
   for (const ch of s) {
     if ("·•‧・･".includes(ch)) continue;
     out += T2S[ch] || ch;
@@ -2458,6 +2585,18 @@ for (const n of nodes) {
 // 排序也把壐、璽视为同字。保留鍾、鐘等不同字共用简字时的原字优先。
 const nameForRank = function (s) { return s.replace(/[壐璽]/g, "玺"); };
 const seekMatch = function (q) {
+  const key = q.trim().replace(/^#/, "");
+  if (/^[A-Z]\d{6,}$/.test(key)) {
+    const target = people.byId.get(key);
+    return target ? [target] : [];
+  }
+  // 世系码区分大小写。允许输入「系=短路径」或粘贴整串；不与年份检索混用。
+  if (key.startsWith("系=") || /^[1-9A-Za-z][0-9A-Za-z]{19,}$/.test(key)) {
+    const code = key.replace(/^系=/, "").trim();
+    const target = /^[1-9a-zA-Z]+0*$/.test(code) && (!code.endsWith("0") || code.length === 20)
+      ? people.byCode.get(pad(code)) : null;
+    return target ? [target] : [];
+  }
   const original = nameForRank(q.trim());
   q = fold(original);
   if (!q) return [];
@@ -2536,35 +2675,44 @@ const yearSearch = function (Y) {
   });
   return out;
 };
-// 同一字辈的缺字姓名可以相同。优先用称号、母亲或已知祖先区分，
-// 如 #朱由□|新田王。只有这些信息都不足时，才附同名者在谱中的顺序。
-const missingNameLinks = new Map();
+// 同名搜索结果保留称号、父名或祖先提示。人物链接只使用永久 ID。
 for (const peers of byNameAll.values()) {
-  if (peers.length < 2 || !peers[0].name.endsWith("□")) continue;
+  if (peers.length < 2) continue;
   const choices = peers.map(n => {
-    const labels = [n.ti, n.mo];
+    const missing = n.name.endsWith("□");
+    const labels = missing ? [n.ti, n.mo] : [n.ti];
     for (let p = n.parent; p && p.name; p = p.parent) {
-      if (!p.name.endsWith("□")) { labels.push(p.name); break; }
+      if (p.name.endsWith("□")) continue;
+      labels.push(p.name);
+      if (missing) break;
     }
+    if (!missing) labels.push(n.mo, n.xc ? "序齒" + n.xc : "");
     return labels.filter(Boolean);
   });
   peers.forEach((n, i) => {
     const label = choices[i].find(s => choices.every((a, j) => i === j || !a.includes(s)));
-    n.link = n.name + "|" + (label || (i + 1));
-    missingNameLinks.set(n.link, n);
+    if (!label) n.linkHint = "同名第" + hanNum(i + 1) + "人";
+    else if (label !== n.ti) {
+      n.linkHint = label === n.parent?.name ? "父" + label :
+        label === n.mo || label.startsWith("序齒") ? label : label + "系";
+    }
   });
 }
 let linkedPerson = null;
 const setHash = function (n) {
   linkedPerson = n;
-  history.replaceState(null, "", "#" + encodeURIComponent(n.link || n.name));
+  // 页面可以用 <base> 指向另一处静态资源，人物链接始终属于当前谱页。
+  const url = new URL(location.href);
+  url.hash = people.byId.get(n.personId) === n ? n.personId : "";
+  history.replaceState(null, "", url.href);
 };
-let foundTimer = 0;
+let foundTimer = 0, foundEl = null;
 const locate = function (n, behavior = "smooth") {
   if (collapsed.delete(branchOf.get(n))) layoutTree();
   const el = els.get(n);
   el.scrollIntoView({ block: "center", inline: "center", behavior });
-  el.classList.remove("found");
+  foundEl?.classList.remove("found");
+  foundEl = el;
   void el.offsetWidth;                              /* 同节点连定位亦重闪 */
   el.classList.add("found");
   clearTimeout(foundTimer);
@@ -2585,7 +2733,8 @@ list.id = "seek-list"; list.hidden = true;
 const input = document.createElement("input");
 input.id = "seek-input"; input.type = "text";
 input.placeholder = "姓名·稱號·生母·年號·年份"; input.autocomplete = "off";
-input.setAttribute("aria-label", "尋人：按姓名、稱號、年號、生母或年份（如 1617年、壹陸壹柒年、前221年）檢索");
+input.autocapitalize = "off"; input.spellcheck = false;
+input.setAttribute("aria-label", "尋人：按姓名、稱號、年號、生母、人物 ID、系=世系碼或年份（如 1617年、壹陸壹柒年、前221年）檢索");
 panel.appendChild(list); panel.appendChild(input);
 const sealBtn = document.createElement("button");
 sealBtn.id = "seek-seal"; sealBtn.type = "button";
@@ -2593,7 +2742,7 @@ sealBtn.title = "尋人（/）"; sealBtn.setAttribute("aria-label", "尋人");
 sealBtn.setAttribute("aria-expanded", "false");
 sealBtn.textContent = "尋";
 seek.appendChild(panel); seek.appendChild(sealBtn);
-document.body.appendChild(seek);
+bottomBar.append(seek);
 seek.addEventListener("click", function (ev) { ev.stopPropagation(); });  /* 不触「点空白解除钉住」 */
 
 let sel = -1, hits = [], yearMode = false;
@@ -2613,12 +2762,14 @@ const renderList = function (keepSel) {
   hits.slice(0, RENDER_CAP).forEach(function (n, i) {
     const row = document.createElement("button");
     row.type = "button";
+    if (n.personId) row.dataset.personId = n.personId;
     if (i === sel) row.className = "sel";
     const sn = document.createElement("b");   /* b 为 700 权重：罕字取描边变体 */
     emitInkText(sn, n.name, true);
     row.appendChild(sn);
     const note = [];
     if (n.ti) note.push(n.ti + (n.nh ? " " + n.nh : ""));
+    if (n.linkHint) note.push(n.linkHint);
     if (n.depth + 1 - GEN_ANCHOR >= 1) note.push("第" + hanNum(n.depth + 1 - GEN_ANCHOR) + "代");   /* 锚上诸辈不占代数，小笺略去（同代标） */
     const noteEl = document.createElement("span");
     emitInkText(noteEl, "　" + note.join("　"), false);
@@ -2629,7 +2780,7 @@ const renderList = function (keepSel) {
       const endY = (s.n !== null && s.u === "年") ? s.y + s.n : s.y;
       const yl = document.createElement("span");
       yl.className = "yline";
-      emitInkText(yl, "在位" + ystr(s.y) + (endY !== s.y ? "至" + ystr(endY) : ""), false);   /* 起讫以「至」接（2026-10-24 用户定谳，旧破折号废） */
+      emitInkText(yl, tenureLabels(n).span + ystr(s.y) + (endY !== s.y ? "至" + ystr(endY) : ""), false);
       row.appendChild(yl);
     }
     row.addEventListener("click", function () { choose(n); });
@@ -2648,6 +2799,7 @@ const closePanel = function () {
   panel.hidden = true;
   sealBtn.setAttribute("aria-expanded", "false");
 };
+const hideBranches = buildBranchNav();
 /* 择条跳转即清零复未响应（2026-10-16 用户定谳：整条收起＋清空）：
    旧查询字与旧榜不留——重开朱印/「/」得空白输入条、无小笺；
    年深链载入预填同例（载入开榜照旧，点条跳转后一视同仁清空）。
@@ -2657,12 +2809,18 @@ const choose = function (n) {
   recalc();                       /* hits 归空、小笺隐、yearMode 复位（seekMatch 空串守卫，廉价） */
   closePanel(); locate(n);
 };
-const openPanel = function () {
+const showPanel = function () {
+  if (compact.matches) hideBranches?.();
   panel.hidden = false;
   sealBtn.setAttribute("aria-expanded", "true");
+};
+const openPanel = function () {
+  showPanel();
   input.focus();
   input.select();
 };
+// 宽屏输入栏始终可见，直接点击输入时也需要展开结果列表。
+input.addEventListener("focus", showPanel);
 sealBtn.addEventListener("click", function () {
   if (panel.hidden) openPanel(); else closePanel();
 });
@@ -2702,44 +2860,32 @@ document.addEventListener("keydown", function (ev) {
   }
 });
 
-/* 载入定位（2026-10-15 起年深链与人名深链并收）：
-   · #年=值 —— 「#年=1449」「#年=前221」「#年=公元前221」，值部同寻人年
-     检索口径（阿拉伯或汉字数字，径过 yearQuery，尾「年」字可省）；
-     定位＝段起始年升序之首条（与年检索结果同序），同年命中尽入候选
-     小笺：面板开着、输入框预填年串、不夺焦点，其余其人指点即达；
-     定位后地址栏回写其人名（同 #别名 回写主名之例）；无中静默归主干。
-   · #人名 —— 开页即定位加亮。
-   · 皆无 —— 对准 @gen-first 指定人物，未指定则取树根。 */
-let hashRaw = location.hash.slice(1);
-try { hashRaw = decodeURIComponent(hashRaw); } catch { /* 畸形转义按原文查找 */ }
-const yearHash = hashRaw.match(/^年=(.+)$/);
-let loadHit = null;
-if (yearHash) {
-  const v = yearHash[1].trim();
-  const Y = yearQuery(/年$/.test(v) ? v : v + "年");
-  if (Y !== null) {
+/* 只接受永久人物 ID 或原有年份入口。年份定位后也回写人物 ID。 */
+function readPersonHash() {
+  let hashRaw = location.hash.slice(1);
+  try { hashRaw = decodeURIComponent(hashRaw); } catch { /* 畸形转义按原文查找 */ }
+  if (!hashRaw) return null;
+  if (people.byId.has(hashRaw)) return people.byId.get(hashRaw);
+  const yearHash = hashRaw.match(/^年=(.+)$/);
+  if (yearHash) {
+    const v = yearHash[1].trim();
+    const Y = yearQuery(/年$/.test(v) ? v : v + "年");
+    if (Y === null) return null;
     const yhits = yearSearch(Y);
-    if (yhits.length) {
-      loadHit = yhits[0];
-      input.value = (Y < 0 ? "前" : "") + Math.abs(Y) + "年";
-      recalc();                       /* yearMode 命中小笺（含在位起讫第二行） */
-      panel.hidden = false;           /* 面板开着示年榜（openPanel 不取——不夺焦点） */
-      sealBtn.setAttribute("aria-expanded", "true");
-    }
+    if (!yhits.length) return null;
+    input.value = (Y < 0 ? "前" : "") + Math.abs(Y) + "年";
+    recalc();
+    showPanel();
+    return yhits[0];
   }
-} else if (missingNameLinks.has(hashRaw)) {
-  loadHit = missingNameLinks.get(hashRaw);
-} else if (hashRaw) {
-  const hashFold = fold(hashRaw);
-  const hashStrip = idsStrip(hashFold);   /* #人名 深链同「原串＋削符并检」口径 */
-  // 点选候选后写回的是谱中原名。重新打开该链接仍应到本人，即使同名者排在前面。
-  const candidates = seekMatch(hashRaw);
-  loadHit = candidates.find(n => n.name === hashRaw) || candidates.find(function (n) {
-    return n._fname === hashFold || (!!hashStrip && n._fname2 === hashStrip) ||
-           n._falias.includes(hashFold) || (!!hashStrip && n._falias2.includes(hashStrip));
-  }) || null;
+  return null;
 }
+window.addEventListener("hashchange", function () {
+  const target = readPersonHash();
+  if (target) locate(target, "instant");
+});
 // 深链在首排前决定需要展开的分支，避免先画收起态再重排。
+const loadHit = readPersonHash();
 if (loadHit) collapsed.delete(branchOf.get(loadHit));
 layoutTree();
 if (loadHit) {
@@ -2747,27 +2893,12 @@ if (loadHit) {
 } else {
   main.scrollLeft = Math.max(0, firstPerson.nx - main.clientWidth / 2);
   const name = els.get(firstPerson).querySelector(".name");
-  if (name.getBoundingClientRect().bottom > window.innerHeight) {
+  if (name.getBoundingClientRect().bottom > main.getBoundingClientRect().bottom) {
     name.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
   }
 }
 
-/* ── 触屏缩放（方案A，2026-10-14；渐进增强：仅 (pointer:coarse) 端启用） ──
-   手机上 viewport width=device-width 把页面级捏合钳在 scale=1，缩不了；
-   而 main 横滚裁切长卷，纵能放大页面也见不到更多列——故令 #board 自身
-   为缩放面：board.style.zoom 行内直写（与根 zoom 相乘；窄屏断点根归 1，
-   即所见倍率）。双指捏合按比例调焦，锚点＝捏合中点下 board 坐标不动
-   （touch-action: pan-x pan-y 保单指原生平移，双指事件可取消、归 JS）；
-   左下角工具条：全卷（整幅宽纳入视口）／−／读数（点按＝复位 100%）／＋。
-   坐标系换算：clientX 为视观 px，scrollLeft/offset 为布局 px，两者差一
-   根 zoom 因子（桌面 0.5／窄屏 1），rootZoom() 取之换算。
-   引擎安全性：布局全用 px 常量＋offset 自洽系（文件头注），board zoom
-   只改视观比例、不入算；placeSeal 以 rect/layout 比值自适应任意 zoom；
-   已知边界：locate() 深链定位未乘 board zoom 因子，缩放态下寻人定位或
-   偏（复位后即正），v1 接受。
-   无损回退：细指针端立即 return——不挂 DOM、不写行内样式，桌面零变化；
-   触屏端一切效果皆行内 style.zoom ＋动态挂载节点，删本节（git revert
-   本提交）即还原，CSS 侧 #zoom-bar 规则空转无害 */
+/* 触屏只缩放人物和连线。代标的行中心跟随画板倍率，四边宽度不变。 */
 if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
 
   const ZMIN = 0.005, ZMAX = 2, STEP = 1.3;
@@ -2781,20 +2912,43 @@ if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
   bar.id = "zoom-bar";
   bar.setAttribute("role", "toolbar");
   bar.setAttribute("aria-label", "长卷缩放");
+  const zoomToggle = document.createElement("button");
+  zoomToggle.type = "button";
+  zoomToggle.id = "zoom-toggle";
+  zoomToggle.textContent = "100%";
+  zoomToggle.setAttribute("aria-label", "縮放");
+  zoomToggle.setAttribute("aria-controls", "zoom-actions");
+  zoomToggle.setAttribute("aria-expanded", "false");
+  const actions = document.createElement("div");
+  actions.id = "zoom-actions";
+  bar.append(zoomToggle, actions);
+  const hideZoom = () => zoomToggle.setAttribute("aria-expanded", "false");
+  zoomToggle.addEventListener("click", () => {
+    const open = zoomToggle.getAttribute("aria-expanded") !== "true";
+    if (open) hideBranches?.();
+    zoomToggle.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("pointerdown", ev => { if (!bar.contains(ev.target)) hideZoom(); });
+  bar.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && zoomToggle.getAttribute("aria-expanded") === "true") {
+      hideZoom();
+      zoomToggle.focus();
+    }
+  });
   const mkBtn = function (id, text, label) {
     const b = document.createElement("button");
     b.type = "button"; b.id = id; b.textContent = text;
     b.title = label; b.setAttribute("aria-label", label);
-    bar.appendChild(b);
+    actions.appendChild(b);
     return b;
   };
   const fitBtn = mkBtn("zoom-fit", "全卷", "全卷：整幅长卷缩纳入屏");
   const outBtn = mkBtn("zoom-out", "−", "缩小");
   const rstBtn = mkBtn("zoom-readout", "100%", "复位：回到原寸（100%）");
   const inBtn  = mkBtn("zoom-in", "＋", "放大");
-  document.body.appendChild(bar);
+  bottomBar.insertBefore(bar, seek);
 
-  const setZoom = function (nz, anchorClientX) {
+  const setZoom = function (nz, anchorClientX, anchorClientY) {
     nz = Math.min(ZMAX, Math.max(ZMIN, nz));
     if (Math.abs(nz - bz) < 1e-4) return;
     const rz = rootZoom();
@@ -2804,15 +2958,20 @@ if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
       ? main.clientWidth / 2
       : (anchorClientX - rect.left) / rz;
     const bp = (main.scrollLeft + lo) / bz;     /* 锚点下的 board 坐标 */
+    const y = anchorClientY == null ? main.clientHeight / 2 : (anchorClientY - rect.top) / rz;
+    const row = (main.scrollTop + y) / bz;
     bz = nz;
     if (bz === 1) board.style.zoom = "";        /* 复位＝清空行内，还原原样 */
     else board.style.zoom = String(bz);
     main.scrollLeft = Math.max(0, bp * bz - lo);  /* 锚点复归指下 */
-    rstBtn.textContent = Math.round(bz * 100) + "%";
+    main.scrollTop = Math.max(0, row * bz - y);
+    generationColumn.style.setProperty("--tree-scale", bz);
+    updateScrollRange();
+    zoomToggle.textContent = rstBtn.textContent = Math.round(bz * 100) + "%";
   };
 
   /* 双指捏合：起手记基距/基倍率/锚点，行中按距比调焦 */
-  let pinching = false, baseDist = 0, baseZ = 1, anchorVis = 0;
+  let pinching = false, baseDist = 0, baseZ = 1, anchorVis = 0, anchorY = 0;
   const tdist = function (t) {
     return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   };
@@ -2822,12 +2981,13 @@ if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
       baseDist = tdist(e.touches) || 1;
       baseZ = bz;
       anchorVis = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      anchorY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
     }
   }, { passive: true });
   main.addEventListener("touchmove", function (e) {
     if (!pinching || e.touches.length !== 2) return;
     e.preventDefault();               /* touch-action 已豁免双指，事件可取消 */
-    setZoom(baseZ * tdist(e.touches) / baseDist, anchorVis);
+    setZoom(baseZ * tdist(e.touches) / baseDist, anchorVis, anchorY);
   }, { passive: false });
   const pinchEnd = function (e) { if (e.touches.length < 2) pinching = false; };
   main.addEventListener("touchend", pinchEnd, { passive: true });
