@@ -1124,16 +1124,27 @@ if (fiefs.length) {
   fiefTxtEl = document.createElement("span"); fiefTxtEl.className = "fief-txt";
   content.append(fiefNameEl, fiefTxtEl);
   fiefBar.append(content);
+  const scrollbar = document.createElement("div");
+  scrollbar.id = "fief-scrollbar";
+  function scrollArrow(direction, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-controls", fiefBar.id);
+    button.addEventListener("click", () => fiefBar.scrollBy(direction * 40, 0));
+    return button;
+  }
   fiefSlider = makeSlider("fief-scroll", "橫向捲動藩國介紹", fiefBar);
-  fiefSlider.hidden = true;
-  topBar.append(fiefBar, fiefSlider);
+  scrollbar.hidden = fiefSlider.disabled = true;
+  scrollbar.append(scrollArrow(-1, "向左捲動藩國介紹"), fiefSlider, scrollArrow(1, "向右捲動藩國介紹"));
+  topBar.append(fiefBar, scrollbar);
   topBar.addEventListener("click", ev => { if (fiefShown) ev.stopPropagation(); });
   // 文字本身可横滑。滑块独立于播报区，长度随可见比例变化。
   const syncFiefScroll = () => syncSlider(fiefSlider, fiefBar.scrollLeft);
   fiefBar.addEventListener("scroll", syncFiefScroll, { passive: true });
   const fiefSize = new ResizeObserver(() => {
     const width = fiefBar.clientWidth, full = fiefBar.scrollWidth;
-    fiefSlider.hidden = fiefSlider.disabled = full <= width;
+    scrollbar.hidden = fiefSlider.disabled = full <= width;
     fiefSlider.max = String(full - width);
     if (full > width) fiefSlider.style.setProperty("--thumb-length", width / full * 100 + "%");
     syncFiefScroll();
@@ -2231,7 +2242,7 @@ function bindPerson(n, el) {
       fiefHover = n;
       if (pinned) return;
       // 移向顶部时可能掠过其他人物，稍作停留才替换正在阅读的长文。
-      if (!fiefSlider.hidden && fiefOf.get(n) !== fiefShown)
+      if (!fiefSlider.disabled && fiefOf.get(n) !== fiefShown)
         fiefTimer = setTimeout(syncFief, 120);
       else syncFief();
     });
@@ -2240,7 +2251,7 @@ function bindPerson(n, el) {
       if (fiefHover !== n) return;
       fiefHover = null;
       // 可滚动的预览跨过谱面空白保留，直至停在别的人物上或主动关闭。
-      if (!pinned && fiefSlider.hidden) syncFief();
+      if (!pinned && fiefSlider.disabled) syncFief();
     });
   }
   if (!hoverables.has(n)) return;
@@ -2304,7 +2315,7 @@ const syncFief = function () {
   if (f === fiefShown) return;
   fiefShown = f;
   // 未滚动时不写 scrollLeft，避免人物刚高亮就触发全谱重排。
-  if (!fiefSlider.hidden && fiefSlider.valueAsNumber > 0) {
+  if (!fiefSlider.disabled && fiefSlider.valueAsNumber > 0) {
     fiefBar.scrollLeft = 0;
     syncSlider(fiefSlider, 0);
   }
