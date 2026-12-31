@@ -1387,32 +1387,46 @@ const focusInc = new Map();   /* 节点 → 两端均在图中的传位边，随
   });
 })();
 
-/* 保留完整父子树用于齿序、检索和传位。显示树只删除收起的后代，
-   支头及指定的直系路径一直可见，新增的旁支按所属支头自动归入。 */
-const branchOf = new Map();    /* 可隐藏的人物 → 支头 */
-const heads = new Set();
-const collapsed = new Set();
-if (board.dataset.foldRoot) {
-  const foldRoot = people.byId.get(board.dataset.foldRoot);
-  const always = new Set((board.dataset.alwaysOpen || "").split(/\s+/));
-  const keep = new Set();
-  for (const id of (board.dataset.keepPaths || "").split(/\s+/)) {
-    for (let p = people.byId.get(id); p && p.name; p = p.parent) keep.add(p);
+/* 明谱按藩收展。完整父子树仍用于齿序、检索和传位。 */
+const branchOf = new Map();    /* 可隐藏的人物 → 控制其显示的支头 */
+const ancestryHeads = [];      /* 从第一代向上，依次控制父亲一支、其余祖先及旁系 */
+if (board.hasAttribute("data-fold-fiefs")) {
+  const alwaysOpen = new Set((board.dataset.alwaysOpen || "").split(/\s+/));
+  // 依明朝、南明皇帝的血缘上溯，保留每一条直系，旁支仍可收起。
+  const imperialLine = new Set();
+  for (const emperor of impCut) {
+    for (let p = emperor; p && p.name && !imperialLine.has(p); p = p.parent) imperialLine.add(p);
   }
-  // 离线全谱校验和字库采集可直接打开完整视图。
-  const full = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
-  if (foldRoot) for (const head of foldRoot.children) {
-    if (always.has(head.personId)) continue;
-    function visit(n) {
-      if (!keep.has(n)) {
-        branchOf.set(n, head);
-        heads.add(head);
-      }
-      n.children.forEach(visit);
+  // 朱元璋展开到朱世珍，朱世珍再展开到谱首。父系按钮只管本层以外的亲族。
+  const father = firstPerson.parent;
+  if (firstPerson !== root) {
+    ancestryHeads.push(firstPerson);
+    branchOf.set(father, firstPerson);
+    if (father !== root) {
+      ancestryHeads.push(father);
+      branchOf.set(root, father);
     }
-    head.children.forEach(visit);
-    if (!full && heads.has(head)) collapsed.add(head);
   }
+  // 谱序中父在子前，旁亲继承父亲的收展归属。太祖本人及上面两级分界不继承。
+  for (const n of nodes) {
+    if (n === firstPerson || branchOf.has(n)) continue;
+    // 看父亲所属的藩：昌王本人随益藩收展，其子嗣归昌藩。入帝统后不再沿袭原藩。
+    const fief = fiefOf.get(n.parent);
+    if (fief && !alwaysOpen.has(fief.head.personId) && !imperialLine.has(n) && !impCut.has(n.parent)) {
+      branchOf.set(n, fief.head);
+    } else if (branchOf.has(n.parent)) branchOf.set(n, branchOf.get(n.parent));
+  }
+}
+const heads = new Set(branchOf.values());
+// 离线全谱校验和字库采集可直接打开完整视图。
+const fullTree = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
+const collapsed = new Set(fullTree ? [] : heads);
+function expandTo(n) {
+  let changed = false;
+  for (let head = branchOf.get(n); head; head = branchOf.get(head)) {
+    if (collapsed.delete(head)) changed = true;
+  }
+  return changed;
 }
 let shown = [], boardW = 0;
 const els = new Map();
@@ -1560,6 +1574,7 @@ function createPerson(n) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "branch-toggle";
+    if (ancestryHeads.includes(n)) button.classList.add("ancestry-toggle");
     button.addEventListener("click", function (ev) {
       ev.stopPropagation();
       toggleBranch(n, button);
@@ -1573,17 +1588,24 @@ function createPerson(n) {
 }
 
 function syncPeople() {
-  shown = nodes.filter(n => !collapsed.has(branchOf.get(n)));
+  // 谱序中父在子前。外层藩收起后，其下已展开的藩也随之隐藏，保留各自的开合状态。
+  const displayRoot = ancestryHeads.find(head => collapsed.has(head)) || root;
+  const visible = new Set();
+  for (const n of nodes) {
+    if (n !== displayRoot && (!visible.has(n.parent) || collapsed.has(branchOf.get(n)))) continue;
+    visible.add(n);
+  }
+  shown = [...visible];
   for (const [n, el] of els) {
-    if (!collapsed.has(branchOf.get(n))) continue;
+    if (visible.has(n)) continue;
     el.remove();
     els.delete(n);
   }
   // 只创建本次新展开的人物，按谱序分批插入，原有按钮及其键盘焦点不动。
   const added = document.createDocumentFragment();
   for (const n of shown) {
-    n.parentD = n.parent;
-    n.childrenD = n.children.filter(c => !collapsed.has(branchOf.get(c)));
+    n.parentD = n === displayRoot ? null : n.parent;
+    n.childrenD = n.children.filter(c => visible.has(c));
     let el = els.get(n);
     if (!el) {
       el = createPerson(n);
@@ -1593,9 +1615,12 @@ function syncPeople() {
     if (heads.has(n)) {
       const btn = el.querySelector(".branch-toggle");
       const action = collapsed.has(n) ? "展開" : "收起";
-      btn.textContent = action;
+      const ancestry = ancestryHeads.includes(n);
+      btn.textContent = ancestry ? "父系" : action;
       btn.setAttribute("aria-expanded", String(!collapsed.has(n)));
-      btn.setAttribute("aria-label", action + n.name + "的支系");
+      const label = action + n.name + (ancestry ? "的父系及兄弟" : "的支系");
+      btn.setAttribute("aria-label", label);
+      if (ancestry) btn.title = label;
     }
   }
   if (added.firstChild) board.appendChild(added);
@@ -1702,9 +1727,20 @@ function layoutTree() {
     if (!cs.length) { node.k = 1; node.m = 0; node.w = COL_W; return; }
     let S = 0;
     for (const c of cs) { layoutCells(c); c.S = S; S += c.k; }   /* c.S＝此前兄弟的列数和 */
+    // 太祖以上若只有一子有后代，无下支的兄弟可在本行紧邻此子。
+    // 例如朱初二、朱初五、朱初十排在朱初一身旁，避免隔着整个明谱才接上朱四九。
+    if (ancestryHeads.length && node.depth < GEN_ANCHOR) {
+      const branches = cs.filter(c => c.childrenD.length);
+      if (branches.length === 1) {
+        const child = branches[0];
+        const start = child.S + child.m - cs.indexOf(child);
+        cs.forEach((c, i) => { if (c !== child) c.S = start + i; });
+      }
+    }
     const first = cs[0], last = cs[cs.length - 1];
     node.k = S;                                 /* 跨度＝诸子列数和，无补列 */
-    node.m = (first.S + first.m + last.S + last.m) / 2;   /* 中心列序（相对本跨度；得取 .5——父悬两子列正中） */
+    // 明太祖与长子朱標同列。各藩向右延展时，父系开关仍靠近父兄，首屏能看见太子一支。
+    node.m = node === firstPerson && ancestryHeads.length ? first.m : (first.S + first.m + last.S + last.m) / 2;
     node.w = node.k * PITCH - GAP_X;
   })(dRoot);
   (function placeX(node, x0) {
@@ -1723,18 +1759,31 @@ function layoutTree() {
   for (const n of shown) {
     levelH[n.depth] = Math.max(levelH[n.depth] || 0, n.nameH, n.posH, n.tiH, n.moH, n.rkH, n.jiH, n.zaiH);
   }
-  // 各支头同辈。印钮排在本行最高文字栏下方，墨线、朱线从钮底起笔。
-  for (const head of heads) {
+  // 各辈分别排印钮。同辈共用最高文字栏的底线，墨线、朱线从钮底起笔。
+  const visibleHeads = [...heads].filter(head => !ancestryHeads.includes(head) && els.has(head));
+  for (const head of visibleHeads) {
     const top = levelH[head.depth] + 10;
     const el = els.get(head);
     el.querySelector(".branch-toggle").style.top = top + "px";
     head.branchBottom = top + head.buttonH;
     el.style.height = head.branchBottom + "px";
   }
-  for (const head of heads) levelH[head.depth] = Math.max(levelH[head.depth], head.branchBottom);
+  for (const head of visibleHeads) levelH[head.depth] = Math.max(levelH[head.depth], head.branchBottom);
   for (let d = 0; d < levelH.length; d++) if (levelH[d]) depths.push(d);
+  // 父系印钮置于各自名字上方，入线止于钮顶。上溯时第一代仍对齐朱元璋。
+  const ancestrySpace = [];
+  for (const head of ancestryHeads) {
+    if (!els.has(head)) continue;
+    const space = head.buttonH + 10;
+    ancestrySpace[head.depth] = space;
+    els.get(head).querySelector(".ancestry-toggle").style.top = -space + "px";
+  }
   let acc = padT;
-  for (const d of depths) { levelTop[d] = acc; acc += levelH[d] + GAP_Y; }
+  for (const d of depths) {
+    acc += ancestrySpace[d] || 0;
+    levelTop[d] = acc;
+    acc += levelH[d] + GAP_Y;
+  }
   const boardH = acc - GAP_Y + padB;
 
   boardW = ORIGIN + dRoot.w + GUARD;
@@ -1767,7 +1816,8 @@ function layoutTree() {
     inkPaths += "M" + node.nx + " " + y0 + " V" + railY + " ";
     inkPaths += "M" + minX + " " + railY + " H" + maxX + " ";
     for (const c of cs) {
-      inkPaths += "M" + c.nx + " " + railY + " V" + (levelTop[c.depth] - LINE_GAP) + " ";
+      const top = levelTop[c.depth] - (ancestryHeads.includes(c) ? ancestrySpace[c.depth] : 0);
+      inkPaths += "M" + c.nx + " " + railY + " V" + (top - LINE_GAP) + " ";
       draw(c);
     }
   })(dRoot);
@@ -1974,7 +2024,8 @@ const routeCandidates = function (e, runs) {
   const yBot = lineStart(a);                                    /* 源底出口（名柱，R1 同式） */
   const yTop = levelTop[a.depth] - LINE_GAP;                    /* 源顶出口（名柱） */
   const railDn = railYOf(a.depth);
-  const railUp = a.depth > 0 ? railYOf(a.depth - 1) : null;
+  // 父系收起后，显示树根仍有原谱辈序，但上方已没有可供走线的父辈行。
+  const railUp = a.parentD ? railYOf(a.parentD.depth) : null;
   if (a.depth === b.depth) {                    /* R2 同辈：绕行折回目标侧端口入 */
     const yA = laneY(e, a), yB = laneY(e, b);
     const out = right ? a.portR : a.portL, inn = right ? b.portL : b.portR;
@@ -2034,9 +2085,9 @@ const routeCandidates = function (e, runs) {
     });
     if (railUp !== null)
       cands.push("M" + a.nx + " " + yTop + " V" + railUp + topIn);   /* 顶出→上辈廊→顶入（R2/R3b 既有式补入 R3a，2026-10-30 用户定谳甲案） */
-  } else if (b.depth > 0) {                     /* R3b 继任在上 */
+  } else if (b.parentD) {                       /* R3b 继任在上 */
     const sx = right ? a.portR : a.portL, yS = nameMidY(a), yT = nameMidY(b);
-    const ryB = railYOf(b.depth - 1);           /* 目标行上廊 */
+    const ryB = railYOf(b.parentD.depth);       /* 目标行上廊 */
     const inn = right ? b.portL : b.portR;
     const arr = right ? arrowR(inn, yT) : arrowL(inn, yT);
     /* 侧出早升侧入：侧出即于源格外短距处直升，至目标行中线高横穿侧入——
@@ -2354,7 +2405,7 @@ function indexKeyboard() {
     byDepthX.get(n.depth).push(n);
   }
   byDepthX.forEach(row => row.sort((a, b) => a.nx - b.nx));
-  if (!els.has(kCur)) kCur = branchOf.get(kCur) || firstPerson;
+  while (!els.has(kCur) && branchOf.has(kCur)) kCur = branchOf.get(kCur);
   els.get(kCur).tabIndex = 0;
 }
 const kSet = function (n, doFocus) {   /* 移漫游制表位；doFocus 则真移焦并滚入视口 */
@@ -2401,16 +2452,29 @@ board.addEventListener("keydown", function (ev) {
 
 function toggleBranch(head, button) {
   const before = button.getBoundingClientRect();
-  if (!collapsed.delete(head)) collapsed.add(head);
-  const hidingSelection = collapsed.has(head) && branchOf.get(linkedPerson) === head;
+  if (!collapsed.delete(head)) {
+    collapsed.add(head);
+    // 直接收回太祖一层后，下次从朱世珍重新逐级上溯。各藩开合状态独立保留。
+    if (head === firstPerson && ancestryHeads.includes(head.parent)) collapsed.add(head.parent);
+  }
   hovered = pinned = fiefHover = null;
   layoutTree();
   applyFocus(null);
   syncFief();
-  if (hidingSelection) setHash(head);
+  if (linkedPerson && !els.has(linkedPerson)) setHash(head);
+  const view = main.getBoundingClientRect();
+  const scale = view.width / main.offsetWidth || 1;
+  if (ancestryHeads.includes(head) && !collapsed.has(head)) {
+    // 展开时看向新出现的父亲。宽屏兼顾原来的父系按钮，窄屏优先显示父亲。
+    const parent = els.get(head.parent).getBoundingClientRect();
+    const child = els.get(head).getBoundingClientRect();
+    const right = child.right - parent.left <= view.width ? child.right : parent.right;
+    main.scrollLeft += (parent.left + right - view.left - view.right) / (2 * scale);
+    main.scrollTop = 0;
+    return;
+  }
   // 用按钮的屏幕位移校正滚动量。根字号缩放与手机画板缩放彼此独立。
   const after = button.getBoundingClientRect();
-  const scale = main.getBoundingClientRect().width / main.offsetWidth || 1;
   main.scrollLeft += (after.left - before.left) / scale;
   main.scrollTop += (after.top - before.top) / scale;
 }
@@ -2704,7 +2768,7 @@ const setHash = function (n) {
 };
 let foundTimer = 0, foundEl = null;
 const locate = function (n, behavior = "smooth") {
-  if (collapsed.delete(branchOf.get(n))) layoutTree();
+  if (expandTo(n)) layoutTree();
   const el = els.get(n);
   el.scrollIntoView({ block: "center", inline: "center", behavior });
   foundEl?.classList.remove("found");
@@ -2883,7 +2947,7 @@ window.addEventListener("hashchange", function () {
 });
 // 深链在首排前决定需要展开的分支，避免先画收起态再重排。
 const loadHit = readPersonHash();
-if (loadHit) collapsed.delete(branchOf.get(loadHit));
+if (loadHit) expandTo(loadHit);
 layoutTree();
 if (loadHit) {
   locate(loadHit, "instant");

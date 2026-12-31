@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大明帝系</title>
 <!-- 世系图视觉模块：纸纹背景、版框书口、墨洇、节点栏样式与几何令牌 -->
-<link rel="stylesheet" href="assets/lineage/lineage.css?v=20270101b">
-<link rel="preload" href="assets/lineage/lineage.js?v=20270101b" as="script" fetchpriority="high">
+<link rel="stylesheet" href="assets/lineage/lineage.css?v=20270101c">
+<link rel="preload" href="assets/lineage/lineage.js?v=20270101c" as="script" fetchpriority="high">
 <!-- ══ 明壳专属：《皇明祖訓》字輩譜（2026-11-08 用户定谳：印章钮＋浮层面板）══
      印章钮在右栏卷次及方印下方，大小由 --title-seal-size 控制。
      面板＝fixed 浮层，zoom:var(--unzoom) 抵根缩放、视观恒 1:1（水印/寻人件同法）。
@@ -40,7 +40,7 @@
     display: grid; grid-template-columns: minmax(0, 1fr) 40px; grid-template-rows: minmax(0, 1fr) auto;
     width: min(920px, calc(100vw - 24px));
     height: min(560px, calc(100dvh - 24px));
-    background: #f6eeda url("assets/textures/aged-paper.webp?v=20270101b") center / cover no-repeat;
+    background: #f6eeda url("assets/textures/aged-paper.webp?v=20270101c") center / cover no-repeat;
     border: 1px solid color-mix(in srgb, var(--han-color-ink-800) 55%, transparent);
     box-shadow: 0 2px 10px rgba(26, 25, 22, .28);
   }
@@ -378,6 +378,7 @@
 @fief=永藩|M000367|永藩,思宗系,始封庶四子朱慈炤,崇禎十五年封,未就藩,明亡國除。
 @throne=明朝[開國,即位]:M000028,M000031,M000336,M000337,M000338,M000339,M000758,M000339,M000340,M000343,M000344,M000348,M000351,M000354,M000355,M000356,M000363
 @throne=南明[即位,即位]:M000375,M001602,M001606,M000388
+@throne-link=明朝>南明
 @throne2=吳藩[受封,襲封]:M000034
 @throne2=衡藩[受封,襲封]:M000037
 @throne2=徐藩[受封,襲封]:M000038
@@ -934,7 +935,7 @@
 @alias=M001473>朱弘柄
 @alias=M001546>朱壽⿲金月句
 @gen-first=M000028
-@watermark-art=assets/textures/wm-ming-dragon.webp?v=20270101b
+@watermark-art=assets/textures/wm-ming-dragon.webp?v=20270101c
 @seal=assets/textures/seal-common.png
 朱仲八|南宋建康句容農民|序齒2|ID=M000001
 	朱六二||母陳氏|ID=M000002
@@ -1301,7 +1302,7 @@
 																朱由檢|明思宗 明懷宗 信王|母孝純皇后劉氏|1627|17|死於非命|年號 崇禎|ID=M000363
 																	朱慈烺|獻愍太子|母孝節烈皇后周氏|ID=M000364
 																	朱慈烜|懷隱王|母孝節烈皇后周氏|無嗣|ID=M000365
-																	朱慈炯|定哀王|母孝節烈皇后周氏|1641|2|ID=M000366
+																	朱慈炯|定哀王|母孝節烈皇后周氏|1641|3|ID=M000366
 																	朱慈炤|永悼王|母貴妃田氏|1642|2|ID=M000367
 																	朱慈煥|悼靈王|母貴妃田氏|ID=M000368
 																	朱慈燦|悼懷王|母貴妃田氏|無嗣|ID=M000369
@@ -2591,9 +2592,9 @@
 
 <main id="main-content" tabindex="0">
   <!-- 画板骨架：版框/书口/题识/连线层；文字与节点由 lineage.js 依据数据块填充 -->
-  <!-- 折叠只作用于指定人物的各子支。常开支不设按钮，保留人物沿父系自动上溯。 -->
-  <!-- 朱元璋诸子按支收展。朱標、朱棣常开，保留朱聿鍵、朱聿鐭的直系。 -->
-  <div id="board" data-fold-root="M000028" data-always-open="M000029 M000336" data-keep-paths="M001602 M001606">
+  <!-- 默认从 @gen-first 朱元璋起算。父系先展开到朱世珍一支，再展开全部祖先及旁系。
+       各藩按 @fief 始封王独立收展，保留通往明朝、南明 @throne 皇帝的父系直系。興藩常开。 -->
+  <div id="board" data-fold-fiefs data-always-open="M000346">
     <div class="board-frame" aria-hidden="true"></div>
     <div class="bankou" aria-hidden="true">
       <svg width="30" height="13" viewBox="0 0 30 13" aria-hidden="true">
@@ -2666,9 +2667,9 @@
 </div>
 
 <!-- 世系图引擎模块：解析数据块、布局、连线、字体逐字回落、墨洇滤镜注入 -->
-<script src="assets/lineage/ming-generation.js?v=20270101b"></script>
-<script src="assets/lineage/person-codes.js?v=20270101b"></script>
-<script src="assets/lineage/lineage.js?v=20270101b" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
+<script src="assets/lineage/ming-generation.js?v=20270101c"></script>
+<script src="assets/lineage/person-codes.js?v=20270101c"></script>
+<script src="assets/lineage/lineage.js?v=20270101c" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
 <!-- 明壳专属脚本，负责字輩譜开合、焦点归还和滚轮横读。 -->
 <script>
 (function () {
