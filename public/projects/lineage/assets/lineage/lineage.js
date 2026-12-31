@@ -1092,8 +1092,7 @@ const GEN_ANCHOR = firstPerson.depth;
    无 @fief 时保留上框空白。 */
 const fiefs = [];            /* {name, head, text} 生效者按书写序 */
 const fiefOf = new Map();    /* 节点 → 藩（最近支头优先） */
-let fiefBar = null, fiefNameEl = null, fiefTxtEl = null;
-let fiefScrolled = false;
+let fiefBar = null, fiefNameEl = null, fiefTxtEl = null, fiefSlider = null;
 if ((meta.fiefs || []).length) {
   const seenHead = new Map();   /* 锚节点 → 藩名（同支头双藩后行跳过） */
   meta.fiefs.forEach(function (entry) {
@@ -1119,12 +1118,28 @@ if ((meta.fiefs || []).length) {
 if (fiefs.length) {
   fiefBar = document.createElement("div");
   fiefBar.id = "fief-bar";
-  fiefBar.addEventListener("scroll", () => { fiefScrolled = fiefBar.scrollLeft !== 0; }, { passive: true });
   fiefBar.setAttribute("role", "status");   /* 藩文随悬浮更易，辅助技术活区播报 */
+  const content = document.createElement("div");
   fiefNameEl = document.createElement("span"); fiefNameEl.className = "fief-name";
   fiefTxtEl = document.createElement("span"); fiefTxtEl.className = "fief-txt";
-  fiefBar.appendChild(fiefNameEl); fiefBar.appendChild(fiefTxtEl);
-  topBar.append(fiefBar);
+  content.append(fiefNameEl, fiefTxtEl);
+  fiefBar.append(content);
+  fiefSlider = makeSlider("fief-scroll", "橫向捲動藩國介紹", fiefBar);
+  fiefSlider.hidden = true;
+  topBar.append(fiefBar, fiefSlider);
+  topBar.addEventListener("click", ev => { if (fiefShown) ev.stopPropagation(); });
+  // 文字本身可横滑。滑块独立于播报区，长度随可见比例变化。
+  const syncFiefScroll = () => syncSlider(fiefSlider, fiefBar.scrollLeft);
+  fiefBar.addEventListener("scroll", syncFiefScroll, { passive: true });
+  const fiefSize = new ResizeObserver(() => {
+    const width = fiefBar.clientWidth, full = fiefBar.scrollWidth;
+    fiefSlider.hidden = fiefSlider.disabled = full <= width;
+    fiefSlider.max = String(full - width);
+    if (full > width) fiefSlider.style.setProperty("--thumb-length", width / full * 100 + "%");
+    syncFiefScroll();
+  });
+  fiefSize.observe(fiefBar);
+  fiefSize.observe(content);
 }
 
 /* 君位传承名单（@throne / @throneN，一行一名单、可多行，按书写序；
@@ -1601,23 +1616,24 @@ generationColumn.id = "generation-column";
 leftBar.setAttribute("aria-hidden", "true");
 leftBar.append(generationColumn);
 
-function makeSlider(vertical) {
+function makeSlider(id, label, target, vertical = false) {
   const slider = document.createElement("input");
-  slider.id = vertical ? "lineage-scroll-y" : "lineage-scroll";
-  slider.className = "lineage-slider";
+  slider.id = id;
   slider.type = "range";
   slider.min = "0";
   slider.step = "any";
-  slider.setAttribute("aria-label", vertical ? "縱向捲動世系圖" : "橫向捲動世系圖");
+  slider.setAttribute("aria-label", label);
   slider.setAttribute("aria-orientation", vertical ? "vertical" : "horizontal");
-  slider.setAttribute("aria-controls", main.id);
+  slider.setAttribute("aria-controls", target.id);
   slider.addEventListener("input", () => {
-    if (vertical) main.scrollTop = slider.valueAsNumber;
-    else main.scrollLeft = slider.valueAsNumber;
+    if (vertical) target.scrollTop = slider.valueAsNumber;
+    else target.scrollLeft = slider.valueAsNumber;
   });
   return slider;
 }
-const panX = makeSlider(false), panY = makeSlider(true);
+const panX = makeSlider("lineage-scroll", "橫向捲動世系圖", main);
+const panY = makeSlider("lineage-scroll-y", "縱向捲動世系圖", main, true);
+panX.className = panY.className = "lineage-slider";
 bottomBar.append(panX);
 document.body.append(panY);
 panY.addEventListener("click", ev => ev.stopPropagation());
@@ -2211,9 +2227,20 @@ const applyFocus = function (node) {
 function bindPerson(n, el) {
   el.addEventListener("click", function () { kSet(n, false); setHash(n); });
   if (fiefBar) {
-    el.addEventListener("mouseenter", function () { fiefHover = n; if (!pinned) syncFief(); });
+    el.addEventListener("mouseenter", function () {
+      fiefHover = n;
+      if (pinned) return;
+      // 移向顶部时可能掠过其他人物，稍作停留才替换正在阅读的长文。
+      if (!fiefSlider.hidden && fiefOf.get(n) !== fiefShown)
+        fiefTimer = setTimeout(syncFief, 120);
+      else syncFief();
+    });
     el.addEventListener("mouseleave", function () {
-      if (fiefHover === n) { fiefHover = null; if (!pinned) syncFief(); }
+      clearTimeout(fiefTimer);
+      if (fiefHover !== n) return;
+      fiefHover = null;
+      // 可滚动的预览跨过谱面空白保留，直至停在别的人物上或主动关闭。
+      if (!pinned && fiefSlider.hidden) syncFief();
     });
   }
   if (!hoverables.has(n)) return;
@@ -2227,8 +2254,14 @@ function bindPerson(n, el) {
     syncFief();   /* 藩信息行与钉住联动进退（2026-10-22 定谳；syncFief 见下节，事件晚发无 TDZ 之虞） */
   });
 }
-document.addEventListener("click", function () {   /* 点空白解除钉住 */
-  if (pinned) { pinned = null; applyFocus(hovered); syncFief(); }
+function releasePin(preview = null) {
+  if (pinned) { pinned = null; applyFocus(hovered); }
+  fiefHover = preview;
+  syncFief();
+}
+document.addEventListener("click", function (ev) {
+  // 未列入传位名单的人物仍可点选查看藩文，点空白处则清除预览。
+  releasePin(elOwner.get(ev.target.closest?.(".node")));
 });
 
 /* ── 藩信息行接线（2026-10-22 用户定谳，解析/建体见「藩信息行」节） ──
@@ -2238,6 +2271,7 @@ document.addEventListener("click", function () {   /* 点空白解除钉住 */
    名单外宗室亦同）。优先 pinned > fiefHover，皆无则空行（行高常驻，
    上框在卷首和浏览途中使用相同的字级与行高）。 */
 let fiefHover = null;                 /* 信息条当前关注之人（悬浮或检索定位所写） */
+let fiefTimer;
 /* 藩条句号归底（2026-10-24 用户定谳「句号居中」）：文悦 U+3002 字形墨域
    0.28..0.48em（em 盒居中系该库设计本相，竖排语境无碍），横排行条观之
    浮中；常体句号墨底坐基线（宋体实测 −0.004em）。setWrapped 将句号归
@@ -2264,14 +2298,15 @@ const wrapFiefDots = function (el) {
 let fiefShown = null;                 /* 已渲之藩（memo：同藩不重渲，支内悬浮频繁） */
 const syncFief = function () {
   if (!fiefBar) return;
+  clearTimeout(fiefTimer);
   const t = pinned || fiefHover;
   const f = (t && fiefOf.get(t)) || null;
   if (f === fiefShown) return;
   fiefShown = f;
-  // 人物高亮刚改变时直接写 scrollLeft 会强制重排全谱。只在读者横向浏览过介绍后复位。
-  if (fiefScrolled) {
+  // 未滚动时不写 scrollLeft，避免人物刚高亮就触发全谱重排。
+  if (!fiefSlider.hidden && fiefSlider.valueAsNumber > 0) {
     fiefBar.scrollLeft = 0;
-    fiefScrolled = false;
+    syncSlider(fiefSlider, 0);
   }
   if (!f) {
     fiefNameEl.textContent = ""; fiefTxtEl.textContent = "";
@@ -2334,7 +2369,7 @@ board.addEventListener("keydown", function (ev) {
   const n = elOwner.get(el);
   if (!n) return;
   if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); el.click(); return; }
-  if (ev.key === "Escape") { if (pinned) { pinned = null; applyFocus(hovered); syncFief(); } return; }
+  if (ev.key === "Escape") { releasePin(); return; }
   let t = null;
   if (ev.key === "ArrowUp") {
     t = (n.parentD && n.parentD.name) ? n.parentD : null;
@@ -2804,6 +2839,7 @@ input.addEventListener("keydown", function (ev) {
   }
 });
 document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape" && (ev.target === document.body || topBar.contains(ev.target))) releasePin();
   if (ev.key === "/" && !/^(INPUT|TEXTAREA)$/.test(ev.target.tagName || "")) {
     ev.preventDefault();
     openPanel();
