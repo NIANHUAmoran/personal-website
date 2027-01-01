@@ -5,45 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大明帝系</title>
 <!-- 世系图视觉模块：纸纹背景、版框书口、墨洇、节点栏样式与几何令牌 -->
-<link rel="stylesheet" href="assets/lineage/lineage.css?v=20270101c">
-<link rel="preload" href="assets/lineage/lineage.js?v=20270101c" as="script" fetchpriority="high">
+<link rel="stylesheet" href="assets/lineage/lineage.css?v=20270101e">
+<link rel="preload" href="assets/lineage/lineage.js?v=20270101e" as="script" fetchpriority="high">
 <!-- ══ 明壳专属：《皇明祖訓》字輩譜（2026-11-08 用户定谳：印章钮＋浮层面板）══
      印章钮在右栏卷次及方印下方，大小由 --title-seal-size 控制。
      面板＝fixed 浮层，zoom:var(--unzoom) 抵根缩放、视观恒 1:1（水印/寻人件同法）。
-     罩点击、Esc、印章钮再点皆收。谱文为静态壳文案（不入数据块），用字由
+     点遮罩、关闭钮或 Esc 收起。谱文为静态壳文案（不入数据块），用字由
      subset-fonts 之 body.textContent 全采入子集，采集面无需另扩 -->
 <style>
-  #zuxun-seal {
-    flex: none; align-self: center; padding: 0; box-sizing: border-box;
-    width: var(--title-seal-size, 32px); height: var(--title-seal-size, 32px);
-    display: flex; flex-direction: column; gap: .12em; align-items: center; justify-content: center;
-    /* vertical-rl 下 column 主轴＝块轴＝右而左，两 span 自右向左排列 */
-    writing-mode: vertical-rl; text-orientation: upright;
-    font-family: inherit; font-size: calc(var(--title-seal-size, 32px) * .36); font-weight: 700;
-    letter-spacing: .06em; line-height: 1; white-space: nowrap;
-    color: var(--han-color-vermilion-700);
-    background: color-mix(in srgb, #fffdf7 88%, transparent);
-    border: .12em solid currentColor;
-    border-radius: .25em; cursor: pointer; pointer-events: auto;
-  }
-  #zuxun-seal:hover { background: color-mix(in srgb, var(--han-color-vermilion-700) 10%, #fffdf7); }
-  #zuxun-seal:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-
-  #zuxun-panel {
-    position: fixed; inset: 0; z-index: 10;
-    zoom: var(--unzoom);              /* 抵根 50% 缩放：视观 1:1（窄屏断点归 1） */
-    display: flex; align-items: center; justify-content: center;
-    background: color-mix(in srgb, var(--han-color-ink-800) 22%, transparent);
-  }
-  #zuxun-panel[hidden] { display: none; }
   .zux-frame {
     display: grid; grid-template-columns: minmax(0, 1fr) 40px; grid-template-rows: minmax(0, 1fr) auto;
-    width: min(920px, calc(100vw - 24px));
     height: min(560px, calc(100dvh - 24px));
-    background: #f6eeda url("assets/textures/aged-paper.webp?v=20270101c") center / cover no-repeat;
-    border: 1px solid color-mix(in srgb, var(--han-color-ink-800) 55%, transparent);
-    box-shadow: 0 2px 10px rgba(26, 25, 22, .28);
   }
+  .zux-close { grid-area: 1 / 2; align-self: flex-start; margin: 10px 10px 0 0; }
   .zux-scroll {
     grid-area: 1 / 1; min-width: 0; min-height: 0; container-type: size;
     writing-mode: vertical-rl;        /* 竖排右起：题首栏居右，诸藩次第向左 */
@@ -101,18 +75,6 @@
     .zux-notes { margin-inline: 9px; font-size: 12px; }
     .zux-detail { display: none; }
   }
-  .zux-close {
-    grid-area: 1 / 2; align-self: flex-start;
-    width: 30px; height: 30px; margin: 10px 10px 0 0;
-    display: flex; align-items: center; justify-content: center;
-    font-family: inherit; font-size: 16px; line-height: 1;
-    color: var(--han-color-ink-800);
-    background: color-mix(in srgb, #fffdf7 70%, transparent);
-    border: 1px solid color-mix(in srgb, var(--han-color-ink-800) 40%, transparent);
-    border-radius: 4px; cursor: pointer;
-  }
-  .zux-close:hover { color: var(--han-color-vermilion-700); border-color: var(--han-color-vermilion-700); }
-  .zux-close:focus-visible { outline: 2px solid var(--han-color-vermilion-700); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -935,7 +897,7 @@
 @alias=M001473>朱弘柄
 @alias=M001546>朱壽⿲金月句
 @gen-first=M000028
-@watermark-art=assets/textures/wm-ming-dragon.webp?v=20270101c
+@watermark-art=assets/textures/wm-ming-dragon.webp?v=20270101e
 @seal=assets/textures/seal-common.png
 朱仲八|南宋建康句容農民|序齒2|ID=M000001
 	朱六二||母陳氏|ID=M000002
@@ -1283,7 +1245,7 @@
 												朱厚𤋜|明武宗|母孝成敬皇后張氏|1505|16|年號 正德|無嗣|ID=M000344
 												朱厚煒|蔚悼王|母孝成敬皇后張氏|無嗣|ID=M000345
 											朱祐杬|興獻王 明睿宗|母孝惠皇后邵氏|1487|32|ID=M000346
-												朱厚熙|嶽懷王|母慈孝獻皇后蔣氏|無嗣|ID=M000347
+												朱厚熙|岳懷王|母慈孝獻皇后蔣氏|無嗣|ID=M000347
 												朱厚熜|明世宗 興王|母慈孝獻皇后蔣氏|1521|45|年號 嘉靖|ID=M000348
 													朱載基|哀沖太子|母皇貴妃閻氏|無嗣|ID=M000349
 													朱載壡|莊敬太子|母皇貴妃王氏|無嗣|ID=M000350
@@ -2612,17 +2574,363 @@
       <p></p>
     </div>
     <svg id="lines" role="img" aria-label="帝系传承连线"></svg>
+    <button id="era-seal" class="title-seal" type="button" aria-expanded="false" aria-controls="era-panel" title="紀年對照"><span>紀年</span><span>對照</span></button>
     <!-- 《皇明祖訓》字輩譜印章钮（明壳专属） -->
-    <button id="zuxun-seal" type="button" aria-expanded="false" aria-controls="zuxun-panel" title="《皇明祖訓》明太祖諸子字輩譜"><span>諸子</span><span>字輩</span></button>
+    <button id="zuxun-seal" class="title-seal" type="button" aria-expanded="false" aria-controls="zuxun-panel" title="《皇明祖訓》明太祖諸子字輩譜"><span>諸子</span><span>字輩</span></button>
   </div>
   <footer>大明帝系 · 點藩名定位，點「展開」查看後裔，尋人可自動展開 · □ 表示缺字 · 帝者七欄加粗，明朝與南明分序 · 墨線為父子血親 · 左側代標與虛線行帶為輩分 · 懸停帝王查看朱色傳位線，點擊釘住</footer>
 </main>
 
+<dialog id="era-panel" class="ref-panel" aria-labelledby="era-title">
+  <div class="ref-frame era-frame">
+    <header>
+      <h2 id="era-title">紀年對照</h2>
+      <div class="era-sections" role="group" aria-label="朝代"></div>
+      <button type="button" class="ref-close" aria-label="收起紀年對照">×</button>
+    </header>
+    <div class="era-scroll ref-scroll" role="region" aria-label="公元、干支與年號對照" tabindex="0"></div>
+    <footer>
+      <span class="era-range" aria-live="polite"></span>
+      <div data-era-note="明">
+        <p>建文四年六月成祖廢除建文年號，改為洪武三十五年。</p>
+        <p>景泰八年正月即改元天順元年。</p>
+        <p>萬曆四十八年與泰昌元年同屬庚申年，以農曆八月初一日為界。</p>
+      </div>
+      <div data-era-note="南明" hidden>
+        <p>「監國魯」為魯王朱以海監國紀年，與正式帝王年號有別。</p>
+        <p>隆武三年、四年為鄭成功軍中續用之紀年。</p>
+      </div>
+    </footer>
+  </div>
+</dialog>
+<!-- 纪年按政权分段，公元年|干支|年号纪年，同年多种纪年以顿号分隔。 -->
+<script type="text/plain" id="era-data">
+[明]
+1368|戊申|洪武元年
+1369|己酉|洪武二年
+1370|庚戌|洪武三年
+1371|辛亥|洪武四年
+1372|壬子|洪武五年
+1373|癸丑|洪武六年
+1374|甲寅|洪武七年
+1375|乙卯|洪武八年
+1376|丙辰|洪武九年
+1377|丁巳|洪武十年
+1378|戊午|洪武十一年
+1379|己未|洪武十二年
+1380|庚申|洪武十三年
+1381|辛酉|洪武十四年
+1382|壬戌|洪武十五年
+1383|癸亥|洪武十六年
+1384|甲子|洪武十七年
+1385|乙丑|洪武十八年
+1386|丙寅|洪武十九年
+1387|丁卯|洪武二十年
+1388|戊辰|洪武二十一年
+1389|己巳|洪武二十二年
+1390|庚午|洪武二十三年
+1391|辛未|洪武二十四年
+1392|壬申|洪武二十五年
+1393|癸酉|洪武二十六年
+1394|甲戌|洪武二十七年
+1395|乙亥|洪武二十八年
+1396|丙子|洪武二十九年
+1397|丁丑|洪武三十年
+1398|戊寅|洪武三十一年
+1399|己卯|建文元年、洪武三十二年
+1400|庚辰|建文二年、洪武三十三年
+1401|辛巳|建文三年、洪武三十四年
+1402|壬午|建文四年、洪武三十五年
+1403|癸未|永樂元年
+1404|甲申|永樂二年
+1405|乙酉|永樂三年
+1406|丙戌|永樂四年
+1407|丁亥|永樂五年
+1408|戊子|永樂六年
+1409|己丑|永樂七年
+1410|庚寅|永樂八年
+1411|辛卯|永樂九年
+1412|壬辰|永樂十年
+1413|癸巳|永樂十一年
+1414|甲午|永樂十二年
+1415|乙未|永樂十三年
+1416|丙申|永樂十四年
+1417|丁酉|永樂十五年
+1418|戊戌|永樂十六年
+1419|己亥|永樂十七年
+1420|庚子|永樂十八年
+1421|辛丑|永樂十九年
+1422|壬寅|永樂二十年
+1423|癸卯|永樂二十一年
+1424|甲辰|永樂二十二年
+1425|乙巳|洪熙元年
+1426|丙午|宣德元年
+1427|丁未|宣德二年
+1428|戊申|宣德三年
+1429|己酉|宣德四年
+1430|庚戌|宣德五年
+1431|辛亥|宣德六年
+1432|壬子|宣德七年
+1433|癸丑|宣德八年
+1434|甲寅|宣德九年
+1435|乙卯|宣德十年
+1436|丙辰|正統元年
+1437|丁巳|正統二年
+1438|戊午|正統三年
+1439|己未|正統四年
+1440|庚申|正統五年
+1441|辛酉|正統六年
+1442|壬戌|正統七年
+1443|癸亥|正統八年
+1444|甲子|正統九年
+1445|乙丑|正統十年
+1446|丙寅|正統十一年
+1447|丁卯|正統十二年
+1448|戊辰|正統十三年
+1449|己巳|正統十四年
+1450|庚午|景泰元年
+1451|辛未|景泰二年
+1452|壬申|景泰三年
+1453|癸酉|景泰四年
+1454|甲戌|景泰五年
+1455|乙亥|景泰六年
+1456|丙子|景泰七年
+1457|丁丑|景泰八年、天順元年
+1458|戊寅|天順二年
+1459|己卯|天順三年
+1460|庚辰|天順四年
+1461|辛巳|天順五年
+1462|壬午|天順六年
+1463|癸未|天順七年
+1464|甲申|天順八年
+1465|乙酉|成化元年
+1466|丙戌|成化二年
+1467|丁亥|成化三年
+1468|戊子|成化四年
+1469|己丑|成化五年
+1470|庚寅|成化六年
+1471|辛卯|成化七年
+1472|壬辰|成化八年
+1473|癸巳|成化九年
+1474|甲午|成化十年
+1475|乙未|成化十一年
+1476|丙申|成化十二年
+1477|丁酉|成化十三年
+1478|戊戌|成化十四年
+1479|己亥|成化十五年
+1480|庚子|成化十六年
+1481|辛丑|成化十七年
+1482|壬寅|成化十八年
+1483|癸卯|成化十九年
+1484|甲辰|成化二十年
+1485|乙巳|成化二十一年
+1486|丙午|成化二十二年
+1487|丁未|成化二十三年
+1488|戊申|弘治元年
+1489|己酉|弘治二年
+1490|庚戌|弘治三年
+1491|辛亥|弘治四年
+1492|壬子|弘治五年
+1493|癸丑|弘治六年
+1494|甲寅|弘治七年
+1495|乙卯|弘治八年
+1496|丙辰|弘治九年
+1497|丁巳|弘治十年
+1498|戊午|弘治十一年
+1499|己未|弘治十二年
+1500|庚申|弘治十三年
+1501|辛酉|弘治十四年
+1502|壬戌|弘治十五年
+1503|癸亥|弘治十六年
+1504|甲子|弘治十七年
+1505|乙丑|弘治十八年
+1506|丙寅|正德元年
+1507|丁卯|正德二年
+1508|戊辰|正德三年
+1509|己巳|正德四年
+1510|庚午|正德五年
+1511|辛未|正德六年
+1512|壬申|正德七年
+1513|癸酉|正德八年
+1514|甲戌|正德九年
+1515|乙亥|正德十年
+1516|丙子|正德十一年
+1517|丁丑|正德十二年
+1518|戊寅|正德十三年
+1519|己卯|正德十四年
+1520|庚辰|正德十五年
+1521|辛巳|正德十六年
+1522|壬午|嘉靖元年
+1523|癸未|嘉靖二年
+1524|甲申|嘉靖三年
+1525|乙酉|嘉靖四年
+1526|丙戌|嘉靖五年
+1527|丁亥|嘉靖六年
+1528|戊子|嘉靖七年
+1529|己丑|嘉靖八年
+1530|庚寅|嘉靖九年
+1531|辛卯|嘉靖十年
+1532|壬辰|嘉靖十一年
+1533|癸巳|嘉靖十二年
+1534|甲午|嘉靖十三年
+1535|乙未|嘉靖十四年
+1536|丙申|嘉靖十五年
+1537|丁酉|嘉靖十六年
+1538|戊戌|嘉靖十七年
+1539|己亥|嘉靖十八年
+1540|庚子|嘉靖十九年
+1541|辛丑|嘉靖二十年
+1542|壬寅|嘉靖二十一年
+1543|癸卯|嘉靖二十二年
+1544|甲辰|嘉靖二十三年
+1545|乙巳|嘉靖二十四年
+1546|丙午|嘉靖二十五年
+1547|丁未|嘉靖二十六年
+1548|戊申|嘉靖二十七年
+1549|己酉|嘉靖二十八年
+1550|庚戌|嘉靖二十九年
+1551|辛亥|嘉靖三十年
+1552|壬子|嘉靖三十一年
+1553|癸丑|嘉靖三十二年
+1554|甲寅|嘉靖三十三年
+1555|乙卯|嘉靖三十四年
+1556|丙辰|嘉靖三十五年
+1557|丁巳|嘉靖三十六年
+1558|戊午|嘉靖三十七年
+1559|己未|嘉靖三十八年
+1560|庚申|嘉靖三十九年
+1561|辛酉|嘉靖四十年
+1562|壬戌|嘉靖四十一年
+1563|癸亥|嘉靖四十二年
+1564|甲子|嘉靖四十三年
+1565|乙丑|嘉靖四十四年
+1566|丙寅|嘉靖四十五年
+1567|丁卯|隆慶元年
+1568|戊辰|隆慶二年
+1569|己巳|隆慶三年
+1570|庚午|隆慶四年
+1571|辛未|隆慶五年
+1572|壬申|隆慶六年
+1573|癸酉|萬曆元年
+1574|甲戌|萬曆二年
+1575|乙亥|萬曆三年
+1576|丙子|萬曆四年
+1577|丁丑|萬曆五年
+1578|戊寅|萬曆六年
+1579|己卯|萬曆七年
+1580|庚辰|萬曆八年
+1581|辛巳|萬曆九年
+1582|壬午|萬曆十年
+1583|癸未|萬曆十一年
+1584|甲申|萬曆十二年
+1585|乙酉|萬曆十三年
+1586|丙戌|萬曆十四年
+1587|丁亥|萬曆十五年
+1588|戊子|萬曆十六年
+1589|己丑|萬曆十七年
+1590|庚寅|萬曆十八年
+1591|辛卯|萬曆十九年
+1592|壬辰|萬曆二十年
+1593|癸巳|萬曆二十一年
+1594|甲午|萬曆二十二年
+1595|乙未|萬曆二十三年
+1596|丙申|萬曆二十四年
+1597|丁酉|萬曆二十五年
+1598|戊戌|萬曆二十六年
+1599|己亥|萬曆二十七年
+1600|庚子|萬曆二十八年
+1601|辛丑|萬曆二十九年
+1602|壬寅|萬曆三十年
+1603|癸卯|萬曆三十一年
+1604|甲辰|萬曆三十二年
+1605|乙巳|萬曆三十三年
+1606|丙午|萬曆三十四年
+1607|丁未|萬曆三十五年
+1608|戊申|萬曆三十六年
+1609|己酉|萬曆三十七年
+1610|庚戌|萬曆三十八年
+1611|辛亥|萬曆三十九年
+1612|壬子|萬曆四十年
+1613|癸丑|萬曆四十一年
+1614|甲寅|萬曆四十二年
+1615|乙卯|萬曆四十三年
+1616|丙辰|萬曆四十四年
+1617|丁巳|萬曆四十五年
+1618|戊午|萬曆四十六年
+1619|己未|萬曆四十七年
+1620|庚申|萬曆四十八年、泰昌元年
+1621|辛酉|天啟元年
+1622|壬戌|天啟二年
+1623|癸亥|天啟三年
+1624|甲子|天啟四年
+1625|乙丑|天啟五年
+1626|丙寅|天啟六年
+1627|丁卯|天啟七年
+1628|戊辰|崇禎元年
+1629|己巳|崇禎二年
+1630|庚午|崇禎三年
+1631|辛未|崇禎四年
+1632|壬申|崇禎五年
+1633|癸酉|崇禎六年
+1634|甲戌|崇禎七年
+1635|乙亥|崇禎八年
+1636|丙子|崇禎九年
+1637|丁丑|崇禎十年
+1638|戊寅|崇禎十一年
+1639|己卯|崇禎十二年
+1640|庚辰|崇禎十三年
+1641|辛巳|崇禎十四年
+1642|壬午|崇禎十五年
+1643|癸未|崇禎十六年
+1644|甲申|崇禎十七年
+[南明]
+1645|乙酉|弘光元年、隆武元年
+1646|丙戌|隆武二年、監國魯元年
+1647|丁亥|隆武三年、監國魯二年、永曆元年
+1648|戊子|隆武四年、監國魯三年、永曆二年、東武元年
+1649|己丑|監國魯四年、永曆三年
+1650|庚寅|監國魯五年、永曆四年
+1651|辛卯|監國魯六年、永曆五年
+1652|壬辰|監國魯七年、永曆六年
+1653|癸巳|監國魯八年、永曆七年
+1654|甲午|永曆八年
+1655|乙未|永曆九年
+1656|丙申|永曆十年
+1657|丁酉|永曆十一年
+1658|戊戌|永曆十二年
+1659|己亥|永曆十三年
+1660|庚子|永曆十四年
+1661|辛丑|永曆十五年
+1662|壬寅|永曆十六年
+[明鄭]
+1663|癸卯|永曆十七年
+1664|甲辰|永曆十八年
+1665|乙巳|永曆十九年
+1666|丙午|永曆二十年
+1667|丁未|永曆二十一年
+1668|戊申|永曆二十二年
+1669|己酉|永曆二十三年
+1670|庚戌|永曆二十四年
+1671|辛亥|永曆二十五年
+1672|壬子|永曆二十六年
+1673|癸丑|永曆二十七年
+1674|甲寅|永曆二十八年
+1675|乙卯|永曆二十九年
+1676|丙辰|永曆三十年
+1677|丁巳|永曆三十一年
+1678|戊午|永曆三十二年
+1679|己未|永曆三十三年
+1680|庚申|永曆三十四年
+1681|辛酉|永曆三十五年
+1682|壬戌|永曆三十六年
+1683|癸亥|永曆三十七年
+</script>
+
 <!-- 《皇明祖訓》字輩譜浮层（明壳专属，2026-11-08 用户提供谱文）：竖排右起，
      题首栏＋二十四藩位下＋补诵三章＋靖江王位下；点开自右向左横滚阅览 -->
-<div id="zuxun-panel" role="dialog" aria-modal="false" aria-label="皇明祖訓 明太祖諸子字輩譜" tabindex="-1" hidden>
-  <div class="zux-frame">
-    <div class="zux-scroll">
+<dialog id="zuxun-panel" class="ref-panel" aria-label="皇明祖訓 明太祖諸子字輩譜">
+  <div class="ref-frame zux-frame">
+    <div class="ref-scroll zux-scroll">
       <h2 class="zux-title"><span class="t1">《皇明祖訓》</span><span class="t2">明太祖諸子字輩譜</span></h2>
       <!-- zuxun-freeze:start —— 以下 28 行谱文冻结（validate.mjs F 节 SHA-256 对勘在册值）；改字须用户先谳，更新 validate.mjs 之 ZUXUN_FREEZE_SHA256 重冻 -->
       <section class="zux-sec"><h3>東宮位下</h3><p>允文遵祖訓，欽武大君勝，順道宜逢吉，師良善用晟。</p></section>
@@ -2655,7 +2963,7 @@
       <section class="zux-sec"><h3>靖江王位下</h3><p>賛佐相規約，經邦任履亨，若依純一行，遠得𥫄芳名。</p></section>
       <!-- zuxun-freeze:end -->
     </div>
-    <button type="button" class="zux-close" aria-label="收起字輩譜">×</button>
+    <button type="button" class="ref-close zux-close" aria-label="收起字輩譜">×</button>
     <div class="zux-notes">
       <span>灰字<span class="zux-detail">為</span>未用<span class="zux-detail">字輩</span>，谷府「質」起存疑<span class="zux-detail">。《今言》載賦焮無後，《名山藏》則記有後。</span></span>
       <details>
@@ -2664,57 +2972,11 @@
       </details>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- 世系图引擎模块：解析数据块、布局、连线、字体逐字回落、墨洇滤镜注入 -->
-<script src="assets/lineage/ming-generation.js?v=20270101c"></script>
-<script src="assets/lineage/person-codes.js?v=20270101c"></script>
-<script src="assets/lineage/lineage.js?v=20270101c" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
-<!-- 明壳专属脚本，负责字輩譜开合、焦点归还和滚轮横读。 -->
-<script>
-(function () {
-  var sealBtn = document.getElementById("zuxun-seal");
-  var panel = document.getElementById("zuxun-panel");
-  if (!sealBtn || !panel) return;
-  var closeBtn = panel.querySelector(".zux-close");
-  var scroll = panel.querySelector(".zux-scroll");
-  var variants = panel.querySelector(".zux-notes details");
-
-  function openPanel() {
-    panel.hidden = false;
-    sealBtn.setAttribute("aria-expanded", "true");
-    closeBtn.focus({ preventScroll: true });
-  }
-  function closePanel() {
-    variants.open = false;
-    panel.hidden = true;
-    sealBtn.setAttribute("aria-expanded", "false");
-    sealBtn.focus({ preventScroll: true });
-  }
-  sealBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    panel.hidden ? openPanel() : closePanel();
-  });
-  closeBtn.addEventListener("click", closePanel);
-  panel.addEventListener("click", function (e) {
-    e.stopPropagation();
-    if (e.target === panel) closePanel();
-  });
-  panel.addEventListener("keydown", function (e) { if (e.key === "/") e.stopPropagation(); });
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || panel.hidden) return;
-    if (variants.open) {
-      variants.open = false;
-      variants.querySelector("summary").focus();
-    } else closePanel();
-  });
-  /* 竖排卷轴：纵滚轮映射为横滚（块轴右起左进，deltaY 正＝向左阅后章） */
-  scroll.addEventListener("wheel", function (e) {
-    if (!e.deltaY) return;
-    e.preventDefault();
-    scroll.scrollLeft -= e.deltaY;
-  }, { passive: false });
-})();
-</script>
+<script src="assets/lineage/ming-generation.js?v=20270101e"></script>
+<script src="assets/lineage/person-codes.js?v=20270101e"></script>
+<script src="assets/lineage/lineage.js?v=20270101e" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
 </body>
 </html>
