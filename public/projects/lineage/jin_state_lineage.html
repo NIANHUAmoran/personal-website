@@ -4,9 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>晋韩世系</title>
+<!--subset-tool:preload:start-->
+<template id="font-preload">
+<link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2-jin_state.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" href="assets/fonts/LXGWWenKaiMono-Light.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" href="assets/fonts/LXGWWenKaiMono-Light-jin_state.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
+</template>
+<script>
+if (location.protocol !== "file:") document.head.append(document.getElementById("font-preload").content);
+</script>
+<!--subset-tool:preload:end-->
 <!-- 世系图视觉模块：纸纹背景、版框书口、墨洇、节点栏样式与几何令牌 -->
-<link rel="stylesheet" href="assets/lineage/lineage.css?v=20270101f">
-<link rel="preload" href="assets/lineage/lineage.js?v=20270101f" as="script" fetchpriority="high">
+<link rel="stylesheet" href="assets/lineage/lineage.css?v=4f996c0728df">
+<link rel="preload" href="assets/lineage/lineage.js?v=696c4309aad9" as="script" fetchpriority="high">
 </head>
 <body>
 
@@ -167,7 +178,7 @@
 @alias=J000018>姬鱔
 @alias=J000043>揚干
 @watermark-art=assets/textures/wm-jin-dragon.webp?v=20270101f
-@seal=assets/textures/seal-common.png
+@seal=assets/textures/seal-common.png?v=902850def1e5
 姬虞|唐叔|母王后邑姜|ID=J000001
 	姬燮|晉侯|ID=J000002
 		姬寧族|晉武侯|ID=J000003
@@ -298,6 +309,6 @@
 
 <!-- 世系图引擎模块：解析数据块、布局、连线、字体逐字回落、墨洇滤镜注入 -->
 <script src="assets/lineage/person-codes.js?v=20270101f"></script>
-<script src="assets/lineage/lineage.js?v=20270101f" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
+<script src="assets/lineage/lineage.js?v=696c4309aad9" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
 </body>
 </html>

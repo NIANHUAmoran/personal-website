@@ -103,22 +103,27 @@
  * ============================================================ */
 "use strict";
 
-/* 引擎自身脚本源址（含 ?v= 令牌）：罕字墨图分册 rare-ink.js 与之同目录
-   同令牌派生。document.currentScript 只在本脚本同步求值期间有效——IIFE
-   首个 await 之后即空，故必须在此顶层捕获 */
-const ENGINE_SRC = (document.currentScript && document.currentScript.src) || "";
+/* 在首次 await 前记下脚本位置。两个墨图文件有各自的资源版本。 */
+const ENGINE_SRC = document.currentScript?.src || new URL("assets/lineage/lineage.js", document.baseURI).href;
 
 (async function () {
 
-/* 字库按 unicode-range 分册。预载本站当前页的用字，输入框独用的简繁异体
-   留到输入时加载。字体在途时先处理数据，字形判断与尺寸测量仍待字体就绪。 */
+/* 明谱首屏只等预载的几册。每册取一个由子集工具生成的码位交给
+   FontFaceSet，既能等到字体解码完成，又不会因折叠人物触发其他分册。 */
 const dataText = document.getElementById("lineage-data").textContent;
+const fullTree = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
 const fontText = [...new Set(dataText + document.title +
   " 帝王世系卷〇一二三四五六七八九十百第代位皇長次子序齒無嗣前年月天与開國即在未蒞逾尋全−＋")].join("");
-const fontReady = document.fonts ? Promise.allSettled([
-  document.fonts.load('64px "文悦古体仿宋2"', fontText),
-  document.fonts.load('64px "LXGW WenKai Fallback"', fontText)
-]) : Promise.resolve([]);
+function loadFonts(text) {
+  if (!document.fonts) return Promise.resolve([]);
+  return Promise.allSettled([
+    document.fonts.load('64px "文悦古体仿宋2"', text),
+    document.fonts.load('64px "LXGW WenKai Fallback"', text)
+  ]);
+}
+const firstCodes = document.getElementById("font-preload")?.dataset.fontCps;
+const splitFonts = !fullTree && !!firstCodes && !!document.querySelector("#board[data-fold-fiefs]");
+const fontReady = loadFonts(splitFonts ? String.fromCodePoint(...firstCodes.split(" ").map(Number)) : fontText);
 
 /* ---------- 合成加粗探测：部分移动端引擎（典型：iOS WebKit）对无 Bold 面
    之网字体不做合成加粗（font-weight:700 渲染与 400 全同），君主行/大题/
@@ -252,8 +257,8 @@ const RARE_CHARS = new Set("〚〛〪〭〮〯〫〬〱〲𡉺𡊎𡊿𡋕𡋗�
 
 /* ---------- 罕字墨图懒加载（2026-10-15 外置分册） ----------
    墨图独立为同目录 rare-ink.js，搜索专用粗体另存 rare-ink-bold.js
-   （tools/subset-fonts.mjs 同轮生成，挂 window.__RARE_INK__ 和 __RARE_INK_BOLD__；路径与
-   ?v= 令牌自 ENGINE_SRC 派生，与引擎天然同进）。数据块含 RARE_CHARS
+   （tools/subset-fonts.mjs 同轮生成，挂 window.__RARE_INK__ 和 __RARE_INK_BOLD__）。
+   数据块含 RARE_CHARS
    字才注入（扫描在填充骨架处）——无罕字之壳零请求；在途/加载失败
    期间罕字由 setWrapped/emitInkText 以 .fbc 挂真文本暂代（系统
    SimSun-ExtB/G 链承显：可见、不豆腐、不隐身），载毕 fillPendingInk
@@ -285,12 +290,9 @@ const fillPendingInk = function () {
 const loadRareInk = function () {
   if (rareAsked) return;
   rareAsked = true;
-  const src = ENGINE_SRC
-    ? ENGINE_SRC.replace(/lineage\.js(\?.*)?$/, "rare-ink.js$1")
-    : "assets/lineage/rare-ink.js";
   const sc = document.createElement("script");
   sc.fetchPriority = "low";
-  sc.src = src;
+  sc.src = new URL("rare-ink.js?v=20270101f", ENGINE_SRC).href;
   sc.onload = function () {
     RARE_INK = window.__RARE_INK__ || {};
     rareLoaded = true;
@@ -319,9 +321,7 @@ function loadBoldInk() {
   if (!hits.slice(0, RENDER_CAP).some(needsBoldInk)) return;
   boldAsked = true;
   const sc = document.createElement("script");
-  sc.src = ENGINE_SRC
-    ? ENGINE_SRC.replace(/lineage\.js(\?.*)?$/, "rare-ink-bold.js$1")
-    : "assets/lineage/rare-ink-bold.js";
+  sc.src = new URL("rare-ink-bold.js?v=20270101f", ENGINE_SRC).href;
   sc.onload = function () {
     list.querySelectorAll("button > b").forEach(function (label, index) {
       const n = hits[index];
@@ -1493,7 +1493,6 @@ if (board.hasAttribute("data-fold-fiefs")) {
 }
 const heads = new Set(branchOf.values());
 // 离线全谱校验和字库采集可直接打开完整视图。
-const fullTree = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
 const collapsed = new Set(fullTree ? [] : heads);
 function expandTo(n) {
   let changed = false;
@@ -3053,7 +3052,9 @@ window.addEventListener("hashchange", function () {
 });
 // 深链在首排前决定需要展开的分支，避免先画收起态再重排。
 const loadHit = readPersonHash();
-if (loadHit) expandTo(loadHit);
+const openingBranch = loadHit && expandTo(loadHit);
+// 深链指向收起的人物时，该支已是首屏的一部分。普通入口留到首帧绘制后再补齐。
+if (splitFonts && openingBranch) await loadFonts(fontText);
 layoutTree();
 if (loadHit) {
   locate(loadHit, "instant");
@@ -3167,6 +3168,9 @@ if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
   bar.addEventListener("click", function (ev) { ev.stopPropagation(); });  /* 不触「点空白解除钉住」 */
 }
 
+if (splitFonts && !openingBranch) {
+  requestAnimationFrame(() => requestAnimationFrame(() => loadFonts(fontText)));
+}
 })().then(function () {
   document.getElementById("lineage-loading")?.remove();
 }, function (error) {
