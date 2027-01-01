@@ -1458,7 +1458,6 @@ const focusInc = new Map();   /* 节点 → 两端均在图中的传位边，随
 const branchOf = new Map();    /* 可隐藏的人物 → 控制其显示的支头 */
 const ancestryHeads = [];      /* 从第一代向上，依次控制父亲一支、其余祖先及旁系 */
 if (board.hasAttribute("data-fold-fiefs")) {
-  const alwaysOpen = new Set((board.dataset.alwaysOpen || "").split(/\s+/));
   // 依明朝、南明皇帝的血缘上溯，保留每一条直系，旁支仍可收起。
   const imperialLine = new Set();
   for (const emperor of impCut) {
@@ -1477,11 +1476,30 @@ if (board.hasAttribute("data-fold-fiefs")) {
   // 谱序中父在子前，旁亲继承父亲的收展归属。太祖本人及上面两级分界不继承。
   for (const n of nodes) {
     if (n === firstPerson || branchOf.has(n)) continue;
-    // 看父亲所属的藩：昌王本人随益藩收展，其子嗣归昌藩。入帝统后不再沿袭原藩。
+    // 先按父亲所属的藩分组。昌王本人归益藩，子嗣先归昌藩。入帝统后不再沿袭原藩。
     const fief = fiefOf.get(n.parent);
-    if (fief && !alwaysOpen.has(fief.head.personId) && !imperialLine.has(n) && !impCut.has(n.parent)) {
+    if (fief && !imperialLine.has(n) && !impCut.has(n.parent)) {
       branchOf.set(n, fief.head);
     } else if (branchOf.has(n.parent)) branchOf.set(n, branchOf.get(n.parent));
+  }
+
+  // 单击展开至少多显示 4 人才设按钮。由内向外处理，小藩随外层一并显示，
+  // 有独立按钮的内藩只计入始封王。太祖、仁祖两级父系开关不受此限。
+  const minReveal = 4;
+  const members = new Map();
+  for (const [person, head] of branchOf) {
+    if (!members.has(head)) members.set(head, []);
+    members.get(head).push(person);
+  }
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const head = nodes[i], group = members.get(head);
+    if (!group || group.length >= minReveal || ancestryHeads.includes(head)) continue;
+    const outer = branchOf.get(head);
+    if (outer) members.get(outer).push(...group);
+    for (const person of group) {
+      if (outer) branchOf.set(person, outer);
+      else branchOf.delete(person);
+    }
   }
 }
 const heads = new Set(branchOf.values());
