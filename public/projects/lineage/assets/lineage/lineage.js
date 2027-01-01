@@ -108,22 +108,15 @@ const ENGINE_SRC = document.currentScript?.src || new URL("assets/lineage/lineag
 
 (async function () {
 
-/* 明谱首屏只等预载的几册。每册取一个由子集工具生成的码位交给
-   FontFaceSet，既能等到字体解码完成，又不会因折叠人物触发其他分册。 */
+/* 解析谱文时并行加载全谱用字，包含收起的支系。首排前等待字体，
+   检索框专用字仍按输入内容加载。 */
 const dataText = document.getElementById("lineage-data").textContent;
-const fullTree = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
 const fontText = [...new Set(dataText + document.title +
   " 帝王世系卷〇一二三四五六七八九十百第代位皇長次子序齒無嗣前年月天与開國即在未蒞逾尋全−＋")].join("");
-function loadFonts(text) {
-  if (!document.fonts) return Promise.resolve([]);
-  return Promise.allSettled([
-    document.fonts.load('64px "文悦古体仿宋2"', text),
-    document.fonts.load('64px "LXGW WenKai Fallback"', text)
-  ]);
-}
-const firstCodes = document.getElementById("font-preload")?.dataset.fontCps;
-const splitFonts = !fullTree && !!firstCodes && !!document.querySelector("#board[data-fold-fiefs]");
-const fontReady = loadFonts(splitFonts ? String.fromCodePoint(...firstCodes.split(" ").map(Number)) : fontText);
+const fontReady = document.fonts ? Promise.allSettled([
+  document.fonts.load('64px "文悦古体仿宋2"', fontText),
+  document.fonts.load('64px "LXGW WenKai Fallback"', fontText)
+]) : Promise.resolve([]);
 
 /* ---------- 合成加粗探测：部分移动端引擎（典型：iOS WebKit）对无 Bold 面
    之网字体不做合成加粗（font-weight:700 渲染与 400 全同），君主行/大题/
@@ -1493,6 +1486,7 @@ if (board.hasAttribute("data-fold-fiefs")) {
 }
 const heads = new Set(branchOf.values());
 // 离线全谱校验和字库采集可直接打开完整视图。
+const fullTree = location.protocol === "file:" && new URLSearchParams(location.search).get("lineage") === "all";
 const collapsed = new Set(fullTree ? [] : heads);
 function expandTo(n) {
   let changed = false;
@@ -3052,9 +3046,7 @@ window.addEventListener("hashchange", function () {
 });
 // 深链在首排前决定需要展开的分支，避免先画收起态再重排。
 const loadHit = readPersonHash();
-const openingBranch = loadHit && expandTo(loadHit);
-// 深链指向收起的人物时，该支已是首屏的一部分。普通入口留到首帧绘制后再补齐。
-if (splitFonts && openingBranch) await loadFonts(fontText);
+if (loadHit) expandTo(loadHit);
 layoutTree();
 if (loadHit) {
   locate(loadHit, "instant");
@@ -3168,9 +3160,6 @@ if (window.matchMedia && matchMedia("(pointer: coarse)").matches) {
   bar.addEventListener("click", function (ev) { ev.stopPropagation(); });  /* 不触「点空白解除钉住」 */
 }
 
-if (splitFonts && !openingBranch) {
-  requestAnimationFrame(() => requestAnimationFrame(() => loadFonts(fontText)));
-}
 })().then(function () {
   document.getElementById("lineage-loading")?.remove();
 }, function (error) {
