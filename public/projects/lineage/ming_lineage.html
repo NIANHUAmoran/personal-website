@@ -7,7 +7,7 @@
 <!--subset-tool:preload:start-->
 <template id="font-preload">
 <link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
-<link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2-ming.woff2?v=6828a05e5b9a" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2-ming.woff2?v=ec4827418323" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/fonts/LXGWWenKaiMono-Light.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/fonts/LXGWWenKaiMono-Light-ming.woff2?v=e6c668131a20" as="font" type="font/woff2" crossorigin fetchpriority="high">
 </template>
@@ -16,8 +16,8 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 </script>
 <!--subset-tool:preload:end-->
 <!-- 世系图视觉模块：纸纹背景、版框书口、墨洇、节点栏样式与几何令牌 -->
-<link rel="stylesheet" href="assets/lineage/lineage.css?v=ada9ec33af2e">
-<link rel="preload" href="assets/lineage/lineage.js?v=54efa26a3f42" as="script" fetchpriority="high">
+<link rel="stylesheet" href="assets/lineage/lineage.css?v=501e948076ab">
+<link rel="preload" href="assets/lineage/lineage.js?v=da841eae8818" as="script" fetchpriority="high">
 <!-- ══ 明壳专属：《皇明祖訓》字輩譜（2026-11-08 用户定谳：印章钮＋浮层面板）══
      印章钮在右栏卷次及方印下方，大小由 --title-seal-size 控制。
      面板＝fixed 浮层，zoom:var(--unzoom) 抵根缩放、视观恒 1:1（水印/寻人件同法）。
@@ -183,7 +183,7 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
          主名单又入鄭藩東垣）——位次/结词按名单书写序首指派定之，悬浮层
          各名单传承边尽出、同向重复边去重只绘一道；条目称号得书称号栏全串
          （多称号行如「趙惠王 安陽王」，首节或全串皆中，只书次节不中）；
-         藩名单默认进悬浮传位层（悬停藩王只显该藩朱线），剔除书
+         藩名单默认进悬浮传位层（按每条线所属名单着色），剔除书
          @focus-skip=藩前缀；藩王行得书年段（受封年＋在位年数，即位栏
          结藩名单结词如「受封/襲封」）
        @prince-prefix=藩位次展示前缀（可省，省则用书写前缀如「趙藩」）：
@@ -209,13 +209,13 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
          方印沿用原图，在冻结栏中加深印泥。诸朝壳共用方印 seal-common.png（主人印、
          不随朝易）已内置于壳，省略此行即无
        悬浮传位层（渐进增强，默认面无浮层）：鼠标移至名单成员浮现——
-         朱线连以该节点为端点的顺接相邻边（含复辟对与重入边）：
+         传位线连以该节点为端点的顺接相邻边（含复辟对与重入边）：
          父死子继沿父子墨线梳路覆描；其余边侧端口直连（端口＝最外
          文字块外缘＋气口，横跨淡影无妨；邻格侧口行程过短容不下箭镞时
          改梳形顶/底入；
          跨辈继任在下单肘、在上双肘，另备侧出早升/早降侧入，
          源端亦得顶/底出名柱经廊道横穿，
-         竖直段让开名柱不与他线重描；同层诸线互不相交，朱线亦不穿
+         竖直段让开名柱不与他线重描；同层诸线互不相交，传位线亦不穿
          四人上下文（出线者前序、出线者、入线者、入线者后序）之字格，
          前序/后序纵在当前层淡出亦恒不可穿——每边路线布局时一次定死，
          悬停任一端点皆同形（连线存在期间不变）；致穿时改走绕行变体，
@@ -2589,7 +2589,7 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
     <!-- 《皇明祖訓》字輩譜印章钮（明壳专属） -->
     <button id="zuxun-seal" class="title-seal" type="button" aria-expanded="false" aria-controls="zuxun-panel" title="《皇明祖訓》明太祖諸子字輩譜"><span>諸子</span><span>字輩</span></button>
   </div>
-  <footer>大明帝系 · 點藩名定位，點「展開」查看後裔，尋人可自動展開 · □ 表示缺字 · 帝者七欄加粗，明朝與南明分序 · 墨線為父子血親 · 左側代標與虛線行帶為輩分 · 懸停帝王查看朱色傳位線，點擊釘住</footer>
+  <footer>大明帝系 · 點藩名定位，點「展開」查看後裔，尋人可自動展開 · □ 表示缺字 · 帝者七欄加粗，明朝與南明分序 · 墨線為父子血親 · 左側代標與虛線行帶為輩分 · 懸停查看傳位線，點擊釘住 · <span class="succession-note">帝位朱紅、藩王赭金、郡王松綠</span></footer>
 </main>
 
 <dialog id="era-panel" class="ref-panel" aria-labelledby="era-title">
@@ -2988,6 +2988,6 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 <!-- 世系图引擎模块：解析数据块、布局、连线、字体逐字回落、墨洇滤镜注入 -->
 <script src="assets/lineage/ming-generation.js?v=20270101f"></script>
 <script src="assets/lineage/person-codes.js?v=20270101f"></script>
-<script src="assets/lineage/lineage.js?v=54efa26a3f42" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
+<script src="assets/lineage/lineage.js?v=da841eae8818" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
 </body>
 </html>
