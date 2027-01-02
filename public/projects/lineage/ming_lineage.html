@@ -7,7 +7,7 @@
 <!--subset-tool:preload:start-->
 <template id="font-preload">
 <link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
-<link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2-ming.woff2?v=ec4827418323" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" href="assets/fonts/wenyue-guti-fangsong-2-ming.woff2?v=fb753da7aafe" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/fonts/LXGWWenKaiMono-Light.woff2?v=20270101f" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/fonts/LXGWWenKaiMono-Light-ming.woff2?v=e6c668131a20" as="font" type="font/woff2" crossorigin fetchpriority="high">
 </template>
@@ -16,8 +16,8 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 </script>
 <!--subset-tool:preload:end-->
 <!-- 世系图视觉模块：纸纹背景、版框书口、墨洇、节点栏样式与几何令牌 -->
-<link rel="stylesheet" href="assets/lineage/lineage.css?v=501e948076ab">
-<link rel="preload" href="assets/lineage/lineage.js?v=da841eae8818" as="script" fetchpriority="high">
+<link rel="stylesheet" href="assets/lineage/lineage.css?v=64ad1f53642a">
+<link rel="preload" href="assets/lineage/lineage.js?v=bd0f107bb9dc" as="script" fetchpriority="high">
 <!-- ══ 明壳专属：《皇明祖訓》字輩譜（2026-11-08 用户定谳：印章钮＋浮层面板）══
      印章钮在右栏卷次及方印下方，大小由 --title-seal-size 控制。
      面板＝fixed 浮层，zoom:var(--unzoom) 抵根缩放、视观恒 1:1（水印/寻人件同法）。
@@ -2589,7 +2589,7 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
     <!-- 《皇明祖訓》字輩譜印章钮（明壳专属） -->
     <button id="zuxun-seal" class="title-seal" type="button" aria-expanded="false" aria-controls="zuxun-panel" title="《皇明祖訓》明太祖諸子字輩譜"><span>諸子</span><span>字輩</span></button>
   </div>
-  <footer>大明帝系 · 點藩名定位，點「展開」查看後裔，尋人可自動展開 · □ 表示缺字 · 帝者七欄加粗，明朝與南明分序 · 墨線為父子血親 · 左側代標與虛線行帶為輩分 · 懸停查看傳位線，點擊釘住 · <span class="succession-note">帝位朱紅、藩王赭金、郡王松綠</span></footer>
+  <footer>大明帝系 · 點藩名定位，點「展開」查看後裔，尋人可自動展開 · □ 表示缺字 · 帝者七欄加粗，明朝與南明分序 · 墨線為父子血親 · 左側代標與虛線行帶為輩分 · 懸停查看傳位線，點擊釘住 · <span class="succession-note">帝位朱紅、藩王松綠、郡王靛藍</span></footer>
 </main>
 
 <dialog id="era-panel" class="ref-panel" aria-labelledby="era-title">
@@ -2988,6 +2988,6 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 <!-- 世系图引擎模块：解析数据块、布局、连线、字体逐字回落、墨洇滤镜注入 -->
 <script src="assets/lineage/ming-generation.js?v=20270101f"></script>
 <script src="assets/lineage/person-codes.js?v=20270101f"></script>
-<script src="assets/lineage/lineage.js?v=da841eae8818" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
+<script src="assets/lineage/lineage.js?v=bd0f107bb9dc" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
 </body>
 </html>
