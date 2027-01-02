@@ -602,7 +602,7 @@ function setWrapped(el, text, perChar, badSet) {
     flush();
     const s = document.createElement("span");
     s.className = perChar ? (has ? (bad ? "ch bb" : "ch") : "ch fbc") : (bad ? "bb" : "fbc");
-    // 题识、位次中的括号等取竖排字形，格子大小与汉字相同。
+    // 题识、位次中的括号和引号等取竖排字形，格子大小与汉字相同。
     if (perChar && /[()（）《》〈〉「」『』【】—，。、；：！？]/u.test(ch)) s.classList.add("vertical-mark");
     s.textContent = ch;
     if (!has && rarePend(ch)) {   /* 两库俱缺罕字而墨图分册在途：.fbc 暂挂（不隐身、不豆腐），
@@ -1237,7 +1237,7 @@ if (fiefs.length) {
    藩设计仅限明壳（2026-10-14 用户定谳，勿扩他朝）；空名单（冒号后无
    条目）合法无害——占位待填，不告警。
    同名前缀合法：同名者各自独立成链（序号编位／顺接边／浮层互不相扰）。
-   始封王位次沿用 @branch-nav 中的帝系标注，如「明朝第一位衡王(興宗系)」。
+   始封王位次沿用 @branch-nav 中的帝系标注，如明朝第一位衡王「興宗系」。
    @focus-skip 和 @throne-link 用「前缀@首位永久ID」明确指定。 */
 const groups = (meta.thrones || []).map(function (thr) {
   const val = thr.val;
@@ -1312,7 +1312,7 @@ for (const row of meta.branchNav) {
   const colon = row.indexOf(":");
   if (colon < 1) continue;
   const series = row.slice(0, colon).trim();
-  const suffix = "(" + series + ")";
+  const suffix = "「" + series + "」";
   const entries = [];
   for (const item of row.slice(colon + 1).split(",")) {
     const [raw, ...target] = item.split("|").map(s => s.trim());
