@@ -602,8 +602,8 @@ function setWrapped(el, text, perChar, badSet) {
     flush();
     const s = document.createElement("span");
     s.className = perChar ? (has ? (bad ? "ch bb" : "ch") : "ch fbc") : (bad ? "bb" : "fbc");
-    // 题识中的括号、破折号等仍取竖排字形，格子大小与汉字相同。
-    if (perChar && /[（）《》〈〉「」『』【】—，。、；：！？]/u.test(ch)) s.classList.add("vertical-mark");
+    // 题识、位次中的括号等取竖排字形，格子大小与汉字相同。
+    if (perChar && /[()（）《》〈〉「」『』【】—，。、；：！？]/u.test(ch)) s.classList.add("vertical-mark");
     s.textContent = ch;
     if (!has && rarePend(ch)) {   /* 两库俱缺罕字而墨图分册在途：.fbc 暂挂（不隐身、不豆腐），
                                      记名待补——rare-ink.js 载毕 fillPendingInk 换 .ink 着墨 */
@@ -1236,9 +1236,8 @@ if (fiefs.length) {
    浮层照进（每藩独立小链，@focus-skip=藩前缀 可剔除）。
    藩设计仅限明壳（2026-10-14 用户定谳，勿扩他朝）；空名单（冒号后无
    条目）合法无害——占位待填，不告警。
-   同名前缀合法（2026-10-31 用户定谳：明史两衡藩——洪武朱允熞系／成化
-   朱祐楎系并存）：名单系数组、同名者各自独立成链（序号编位／顺接边／
-   浮层互不相扰），前端同名显示（藩位次同显「衡王」）；
+   同名前缀合法：同名者各自独立成链（序号编位／顺接边／浮层互不相扰）。
+   始封王位次沿用 @branch-nav 中的帝系标注，如「明朝第一位衡王(興宗系)」。
    @focus-skip 和 @throne-link 用「前缀@首位永久ID」明确指定。 */
 const groups = (meta.thrones || []).map(function (thr) {
   const val = thr.val;
@@ -1307,6 +1306,31 @@ groups.forEach(function (g) {
     return n;
   });
 });
+// 导航与位次共用始封人。只给对应藩的首位加注，保留传位名单原前缀。
+const branchNav = [];
+for (const row of meta.branchNav) {
+  const colon = row.indexOf(":");
+  if (colon < 1) continue;
+  const series = row.slice(0, colon).trim();
+  const suffix = "(" + series + ")";
+  const entries = [];
+  for (const item of row.slice(colon + 1).split(",")) {
+    const [raw, ...target] = item.split("|").map(s => s.trim());
+    const hits = people.matches(reference(target.join("|")), true);
+    if (hits.length !== 1) {
+      console.warn("[lineage] @branch-nav 始封王須唯一，已跳過", item);
+      continue;
+    }
+    const head = hits[0];
+    const label = raw.replace(/^\*/, "");
+    entries.push({ head, label, highlighted: raw.startsWith("*") });
+    const source = throneTitleSrc.get(head);
+    if (source?.prince && source.resolved[0] === head && label === source.prefix + suffix)
+      throneTitle.set(head, throneTitle.get(head) + suffix);
+  }
+  branchNav.push({ series, entries });
+}
+
 /* 即位栏结词：按节点所属名单首现之位取词——首条＝firstWord、
    后续＝nextWord；复辟重入或跨名单者以首次指派为定——首现锁定（2026-10-22
    定谳：与位次「同级后书覆盖/跨级压级」各归各，结词不随覆盖走）。 */
@@ -2631,7 +2655,7 @@ function toggleBranch(head, button) {
 // 按谱中人物绑定，不能拿藩名或收展按钮当作人物索引。
 const compact = matchMedia("(max-width: 900px), (pointer: coarse)");
 function buildBranchNav() {
-  if (!meta.branchNav.length) return;
+  if (!branchNav.length) return;
   const nav = document.createElement("nav");
   nav.id = "branch-nav";
   nav.setAttribute("aria-label", "各藩世系");
@@ -2666,29 +2690,20 @@ function buildBranchNav() {
   const list = document.createElement("div");
   list.id = "branch-list";
   body.append(list);
-  for (const row of meta.branchNav) {
-    const colon = row.indexOf(":");
-    if (colon < 1) continue;
+  for (const { series, entries } of branchNav) {
     const group = document.createElement("div");
     group.className = "branch-group";
-    const series = document.createElement("span");
-    series.className = "branch-series";
-    setWrapped(series, row.slice(0, colon).trim(), false);
+    const heading = document.createElement("span");
+    heading.className = "branch-series";
+    setWrapped(heading, series, false);
     const items = document.createElement("div");
-    for (const item of row.slice(colon + 1).split(",")) {
-      const [label, ...target] = item.split("|").map(s => s.trim());
-      const hits = people.matches(reference(target.join("|")), true);
-      if (hits.length !== 1) {
-        console.warn("[lineage] @branch-nav 始封王須唯一，已跳過", item);
-        continue;
-      }
-      const head = hits[0];
+    for (const { head, label, highlighted } of entries) {
       const jump = document.createElement("button");
       jump.type = "button";
       jump.dataset.branch = head.personId;
-      setWrapped(jump, label.replace(/^\*/, ""), false);
+      setWrapped(jump, label, false);
       jump.title = [head.name, head.ti].filter(Boolean).join("　");
-      if (label.startsWith("*")) jump.className = "is-highlighted";
+      if (highlighted) jump.className = "is-highlighted";
       jump.addEventListener("click", () => {
         if (compact.matches) setOpen(false);
         locate(head, "instant");
@@ -2697,7 +2712,7 @@ function buildBranchNav() {
       });
       items.append(jump);
     }
-    group.append(series, items);
+    group.append(heading, items);
     list.append(group);
   }
   bottomBar.prepend(nav);

@@ -17,7 +17,7 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 <!--subset-tool:preload:end-->
 <!-- 世系图视觉模块：纸纹背景、版框书口、墨洇、节点栏样式与几何令牌 -->
 <link rel="stylesheet" href="assets/lineage/lineage.css?v=64ad1f53642a">
-<link rel="preload" href="assets/lineage/lineage.js?v=bd0f107bb9dc" as="script" fetchpriority="high">
+<link rel="preload" href="assets/lineage/lineage.js?v=088261c2870c" as="script" fetchpriority="high">
 <!-- ══ 明壳专属：《皇明祖訓》字輩譜（2026-11-08 用户定谳：印章钮＋浮层面板）══
      印章钮在右栏卷次及方印下方，大小由 --title-seal-size 控制。
      面板＝fixed 浮层，zoom:var(--unzoom) 抵根缩放、视观恒 1:1（水印/寻人件同法）。
@@ -247,7 +247,8 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
      新增一个王朝：复制本文件为壳，换数据块与 @设置即可
      ════════════════════════════════════════════════════════════ -->
 <!-- 左下角各藩导航按系分行。@branch-nav=帝系:*藩名|始封王ID,…
-     * 标出崇禎初年尚存者。书写顺序即显示顺序。 -->
+     * 标出崇禎初年尚存者。书写顺序即显示顺序。
+     同名藩可在藩名后加半角括号标明帝系，如趙藩(太祖系)，始封王位次沿用此标注。 -->
 <script type="text/plain" id="lineage-data">
 # 明朝帝系 · 數據塊
 # 行格式速查（# 行皆注释不渲染；缩进 Tab 或 2 空格＝下一辈）
@@ -268,8 +269,8 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 @subtitle=（明太祖朱元璋裔 · 帝位傳承世系）
 @branch-note=至崇禎初年，明代尚存親王國二十九，與靖江郡王國合計三十國，均已高亮標示。
 @branch-nav=仁祖系:*靖江藩|M000024
-@branch-nav=太祖系:*秦藩|M000039,*晉藩|M000167,燕藩|M000336,*周藩|M001060,*楚藩|M001419,齊藩|M001420,潭藩|M001421,趙藩（太祖系）|M001422,*魯藩|M001423,*蜀藩|M001565,湘藩|M001566,*代藩|M001567,*肅藩|M001568,遼藩|M001569,*慶藩|M001570,寧藩|M001571,*岷藩|M001572,谷藩|M001573,*韓藩|M001574,*瀋藩|M001575,安藩|M001576,*唐藩|M001577,郢藩|M001646,伊藩|M001647,鄧藩|M001618
-@branch-nav=興宗系:吳藩|M000034,衡藩（興宗系）|M000037,徐藩|M000038
+@branch-nav=太祖系:*秦藩|M000039,*晉藩|M000167,燕藩|M000336,*周藩|M001060,*楚藩|M001419,齊藩|M001420,潭藩|M001421,趙藩(太祖系)|M001422,*魯藩|M001423,*蜀藩|M001565,湘藩|M001566,*代藩|M001567,*肅藩|M001568,遼藩|M001569,*慶藩|M001570,寧藩|M001571,*岷藩|M001572,谷藩|M001573,*韓藩|M001574,*瀋藩|M001575,安藩|M001576,*唐藩|M001577,郢藩|M001646,伊藩|M001647,鄧藩|M001618
+@branch-nav=興宗系:吳藩|M000034,衡藩(興宗系)|M000037,徐藩|M000038
 @branch-nav=成祖系:漢藩|M000969,*趙藩|M000981
 @branch-nav=仁宗系:*鄭藩|M000760,越藩|M000806,*襄藩|M000808,*荊藩|M000843,*淮藩|M000899,滕藩|M000966,梁藩|M000967,衛藩|M000968
 @branch-nav=宣宗系:郕藩|M000758
@@ -2988,6 +2989,6 @@ if (location.protocol !== "file:") document.head.append(document.getElementById(
 <!-- 世系图引擎模块：解析数据块、布局、连线、字体逐字回落、墨洇滤镜注入 -->
 <script src="assets/lineage/ming-generation.js?v=20270101f"></script>
 <script src="assets/lineage/person-codes.js?v=20270101f"></script>
-<script src="assets/lineage/lineage.js?v=bd0f107bb9dc" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
+<script src="assets/lineage/lineage.js?v=088261c2870c" onerror="document.getElementById('lineage-loading').textContent='世系图加载失败，请刷新重试'"></script>
 </body>
 </html>
